@@ -5,6 +5,8 @@ __pycache__/
 .env.*
 !.env.example
 .local/
+/cyberwave_api_key
+/.cyberwave_api_key
 data/
 results/
 # Preserved historical diagnostics contain personal resource identifiers.

@@ -37,6 +37,8 @@ def main():
     parser.add_argument("--seconds", type=float, default=8.0)
     parser.add_argument("--amplitude", type=float, default=0.7)
     parser.add_argument("--frequency", type=float, default=0.5)
+    parser.add_argument("--joint", type=int, default=2, choices=range(1, 7), help="joint receiving the test trajectory")
+    parser.add_argument("--policy-rate-hz", type=float, default=20.0, help="policy and SHAPE decision rate")
     parser.add_argument("--capability", type=float, default=1.0, help="fault-injection multiplier applied to estimated capability")
     parser.add_argument("--actuator-force-scale", type=float, default=1.0, help="scale MuJoCo actuator force limits to inject plant degradation")
     parser.add_argument("--config", type=Path, default=ROOT / "configs/safety_limits.yaml")
@@ -45,6 +47,8 @@ def main():
     args = parser.parse_args()
     if not 0 < args.actuator_force_scale <= 1.0:
         parser.error("--actuator-force-scale must be in (0, 1]")
+    if not 1 <= args.policy_rate_hz <= 100:
+        parser.error("--policy-rate-hz must be between 1 and 100 Hz")
 
     cyberwave_client = None
     mirror_transport = None
@@ -73,7 +77,9 @@ def main():
     lower = np.array([configured.get(f"_{i}", {}).get("position_min", model.jnt_range[joints[i-1], 0]) for i in range(1, 7)], dtype=float)
     upper = np.array([configured.get(f"_{i}", {}).get("position_max", model.jnt_range[joints[i-1], 1]) for i in range(1, 7)], dtype=float)
     max_velocity = np.array([configured.get(f"_{i}", {}).get("max_velocity_rad_s", 2.0) for i in range(1, 7)], dtype=float)
-    max_step = max_velocity * float(model.opt.timestep)
+    # SHAPE evaluates policy actions at policy_rate_hz. The allowed action
+    # change therefore uses the policy interval, not the MuJoCo physics step.
+    max_step = max_velocity / args.policy_rate_hz
     filt = PredictiveSafetyFilter(lower, upper, max_step, capability=np.ones(6))
     health_estimator = HealthEstimator(6)
     home = data.qpos[qids].copy()
@@ -125,6 +131,7 @@ def main():
     rows = []
     steps = int(np.ceil(args.seconds / model.opt.timestep))
     counts = {"execute": 0, "retime": 0, "reject": 0}
+    policy_decisions = 0
     viewer = None
     if args.viewer:
         try:
@@ -137,26 +144,31 @@ def main():
     wall_start = time.monotonic()
     try:
         next_mirror_time = 0.0
+        next_policy_time = 0.0
+        policy_dt = 1.0 / args.policy_rate_hz
+        proposed = home.copy()
+        capability_by_joint = np.ones(6) * args.capability
+        health = 1.0
+        decision = type("Decision", (), {"status": "execute", "reason": "initial", "action": home.copy()})()
         for _ in range(steps):
             if viewer is not None and not viewer.is_running():
                 print("Viewer closed; stopping execution loop.")
                 break
-            t = float(data.time)
-            # Keep the policy trajectory around the model's verified initial pose;
-            # otherwise the first sample looks like a hardware fault when the
-            # exported scene is not at the all-zero configuration.
-            proposed = home.copy()
-            proposed[1] += args.amplitude * np.sin(2 * np.pi * args.frequency * t)
             measured = data.qpos[qids].copy()
-            health_by_joint = health_estimator.update(proposed, measured)
-            capability_by_joint = np.clip(health_by_joint * args.capability, 0.0, 1.0)
-            # Rate-limit against the last approved command, not measured qpos.
-            # This avoids repeatedly retiming a smooth trajectory merely because
-            # a position actuator has normal closed-loop tracking lag.
-            decision = filt.filter(last_command, proposed, capability_by_joint)
-            health = float(np.mean(health_by_joint))
-            counts[decision.status] += 1
-            last_command = decision.action.copy()
+            t = float(data.time)
+            if t + 1e-9 >= next_policy_time:
+                # The policy and SHAPE run at policy_rate_hz; MuJoCo runs faster
+                # and holds the approved target between policy decisions.
+                proposed = home.copy()
+                proposed[args.joint - 1] += args.amplitude * np.sin(2 * np.pi * args.frequency * t)
+                health_by_joint = health_estimator.update(proposed, measured)
+                capability_by_joint = np.clip(health_by_joint * args.capability, 0.0, 1.0)
+                decision = filt.filter(last_command, proposed, capability_by_joint)
+                health = float(np.mean(health_by_joint))
+                counts[decision.status] += 1
+                policy_decisions += 1
+                last_command = decision.action.copy()
+                next_policy_time += policy_dt
             for i, actuator in enumerate(actuators):
                 data.ctrl[actuator] = decision.action[i]
             mujoco.mj_step(model, data)
@@ -197,9 +209,10 @@ def main():
         writer = csv.writer(stream)
         writer.writerow(header)
         writer.writerows(rows)
-    (output / "summary.txt").write_text(f"scene={args.scene.resolve()}\nsteps={steps}\ncapability_multiplier={args.capability}\nactuator_force_scale={args.actuator_force_scale}\ndecisions={counts}\nmirror={mirror_stats}\n")
+    (output / "summary.txt").write_text(f"scene={args.scene.resolve()}\nphysics_steps={steps}\npolicy_rate_hz={args.policy_rate_hz}\npolicy_decisions={policy_decisions}\ncapability_multiplier={args.capability}\nactuator_force_scale={args.actuator_force_scale}\ndecisions={counts}\nmirror={mirror_stats}\n")
     print(f"Completed safe local execution: {output}")
     print(f"Decisions: {counts}")
+    print(f"Policy decisions: {policy_decisions} at {args.policy_rate_hz:g} Hz")
     print(f"Final health score: {health:.3f}")
     if args.mirror:
         print(f"Cyberwave mirror publishes accepted locally: {mirror_stats['published']}")
