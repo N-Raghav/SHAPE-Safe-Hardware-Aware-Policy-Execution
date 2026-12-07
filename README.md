@@ -1,4 +1,4 @@
-# SHAPE — Safety-Aware Policy Execution
+# SHAPE — Safe Hardware-Aware Policy Execution
 
 Research project in the Cyberwave hardware cohort, initially using an SO-101.
 Project focused on safe policy execution for the SO-101 robot.
