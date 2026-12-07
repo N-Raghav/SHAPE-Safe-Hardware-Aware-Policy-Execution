@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+.local/
+data/
+results/
+# Preserved historical diagnostics contain personal resource identifiers.
+/diagnose_twin.py
+/inspect_joints.py
+/test_connection.py
+# Existing upstream SDK checkout is reference material, not project source.
+/cyberwave-python/

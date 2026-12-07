@@ -1,0 +1,5 @@
+{
+  "workspace_id": "YOUR_EXISTING_WORKSPACE_UUID",
+  "environment_id": "YOUR_EXISTING_ENVIRONMENT_UUID",
+  "twin_id": "YOUR_EXISTING_TWIN_UUID"
+}
