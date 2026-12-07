@@ -19,13 +19,13 @@ class HealthEstimator:
         self.joints = joints
         self.window = window
 
-    def update(self, target: np.ndarray, measured: np.ndarray) -> float:
+    def update(self, target: np.ndarray, measured: np.ndarray) -> np.ndarray:
         error = np.abs(target - measured)
         self.errors.append(error)
         self.errors = self.errors[-self.window:]
-        rms = float(np.sqrt(np.mean(np.square(self.errors)))) if self.errors else 0.0
-        # A deliberately simple, interpretable prototype score. Calibration comes later.
-        return float(np.clip(1.0 - rms / 0.5, 0.0, 1.0))
+        rms = np.sqrt(np.mean(np.square(self.errors), axis=0)) if self.errors else np.zeros(self.joints)
+        # Per-joint capability proxy. Calibration with hardware comes later.
+        return np.clip(1.0 - rms / 0.5, 0.0, 1.0)
 
 
 class PredictiveSafetyFilter:
@@ -37,12 +37,14 @@ class PredictiveSafetyFilter:
         self.max_step = np.asarray(max_step, dtype=float)
         self.capability = np.ones_like(self.lower) if capability is None else np.asarray(capability, dtype=float)
 
-    def filter(self, current: np.ndarray, proposed: np.ndarray, health: float) -> FilterDecision:
+    def filter(self, current: np.ndarray, proposed: np.ndarray, health: np.ndarray) -> FilterDecision:
         current = np.asarray(current, dtype=float)
         proposed = np.asarray(proposed, dtype=float)
         if np.any(proposed < self.lower) or np.any(proposed > self.upper):
             return FilterDecision(current.copy(), "reject", "joint position limit", health)
         delta = proposed - current
+        # Health is now the runtime capability estimate; hard YAML limits remain absolute.
+        self.capability = np.asarray(health, dtype=float)
         allowed = self.max_step * np.clip(self.capability, 0.1, 1.0)
         if np.any(np.abs(delta) > allowed):
             scaled = current + np.clip(delta, -allowed, allowed)

@@ -1,0 +1,11 @@
+# SHAPE safety filter configuration.
+# Position limits are radians. max_velocity_rad_s is converted to a per-step
+# target limit using the backend timestep. These are exported-model starting
+# values and must be replaced by per-arm calibration before hardware use.
+joints:
+  _1: {position_min: -1.91986, position_max: 1.91986, max_velocity_rad_s: 2.0}
+  _2: {position_min: -1.74533, position_max: 1.74533, max_velocity_rad_s: 2.0}
+  _3: {position_min: -1.74533, position_max: 1.57080, max_velocity_rad_s: 2.0}
+  _4: {position_min: -1.65806, position_max: 1.65806, max_velocity_rad_s: 2.0}
+  _5: {position_min: -2.79253, position_max: 2.79253, max_velocity_rad_s: 2.0}
+  _6: {position_min: -0.17453, position_max: 1.74533, max_velocity_rad_s: 1.0}
