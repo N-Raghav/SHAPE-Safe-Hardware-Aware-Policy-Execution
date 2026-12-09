@@ -28,6 +28,25 @@ class HealthEstimator:
         return np.clip(1.0 - rms / 0.5, 0.0, 1.0)
 
 
+class TorqueResidualHealthEstimator:
+    """Convert effort residuals into a per-joint capability estimate."""
+
+    def __init__(self, joints: int, threshold: float, window: int = 20):
+        self.threshold = max(float(threshold), 1e-9)
+        self.window = window
+        self.residuals = []
+        self.joints = joints
+
+    def update(self, residual: np.ndarray) -> np.ndarray:
+        residual = np.asarray(residual, dtype=float)
+        self.residuals.append(np.abs(residual))
+        self.residuals = self.residuals[-self.window:]
+        rms = np.sqrt(np.mean(np.square(self.residuals), axis=0))
+        ratio = rms / self.threshold
+        # Conservative smooth capability proxy; calibration comes from healthy runs.
+        return np.clip(1.0 / (1.0 + ratio), 0.0, 1.0)
+
+
 class PredictiveSafetyFilter:
     """Checks a proposed target against position, step, and capability limits."""
 

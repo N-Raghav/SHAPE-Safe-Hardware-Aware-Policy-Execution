@@ -16,7 +16,7 @@ import mujoco
 import numpy as np
 import yaml
 
-from safe_execution import HealthEstimator, PredictiveSafetyFilter
+from safe_execution import TorqueResidualHealthEstimator, PredictiveSafetyFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -41,14 +41,19 @@ def main():
     parser.add_argument("--policy-rate-hz", type=float, default=20.0, help="policy and SHAPE decision rate")
     parser.add_argument("--capability", type=float, default=1.0, help="fault-injection multiplier applied to estimated capability")
     parser.add_argument("--actuator-force-scale", type=float, default=1.0, help="scale MuJoCo actuator force limits to inject plant degradation")
+    parser.add_argument("--effort-noise-sigma", type=float, default=0.001, help="assumed effort-measurement noise sigma (N m)")
+    parser.add_argument("--effort-sensor-noise-sigma", type=float, default=0.0, help="simulated measurement noise added to active actuator effort")
     parser.add_argument("--config", type=Path, default=ROOT / "configs/safety_limits.yaml")
     parser.add_argument("--viewer", action="store_true", help="open the interactive MuJoCo GUI")
     parser.add_argument("--mirror", action="store_true", help="publish filtered local state to the Cyberwave twin")
+    parser.add_argument("--bypass-filter", action="store_true", help="simulation-only: execute raw policy targets for measurement")
     args = parser.parse_args()
     if not 0 < args.actuator_force_scale <= 1.0:
         parser.error("--actuator-force-scale must be in (0, 1]")
     if not 1 <= args.policy_rate_hz <= 100:
         parser.error("--policy-rate-hz must be between 1 and 100 Hz")
+    if args.effort_sensor_noise_sigma < 0:
+        parser.error("--effort-sensor-noise-sigma cannot be negative")
 
     cyberwave_client = None
     mirror_transport = None
@@ -59,6 +64,8 @@ def main():
 
     model = mujoco.MjModel.from_xml_path(str(args.scene.resolve()))
     data = mujoco.MjData(model)
+    reference_model = mujoco.MjModel.from_xml_path(str(args.scene.resolve()))
+    reference_data = mujoco.MjData(reference_model)
     joints = resolve_joints(model)
     qids = model.jnt_qposadr[joints]
     vids = model.jnt_dofadr[joints]
@@ -71,6 +78,10 @@ def main():
     if args.actuator_force_scale < 1.0:
         for actuator in actuators:
             model.actuator_forcerange[actuator, :] *= args.actuator_force_scale
+    reference_joints = resolve_joints(reference_model)
+    reference_qids = reference_model.jnt_qposadr[reference_joints]
+    reference_actuators = actuators
+    residual_threshold = max(3.0 * args.effort_noise_sigma, 1e-6)
 
     config = yaml.safe_load(args.config.read_text()) if args.config.exists() else {}
     configured = config.get("joints", {})
@@ -81,7 +92,7 @@ def main():
     # change therefore uses the policy interval, not the MuJoCo physics step.
     max_step = max_velocity / args.policy_rate_hz
     filt = PredictiveSafetyFilter(lower, upper, max_step, capability=np.ones(6))
-    health_estimator = HealthEstimator(6)
+    torque_health = TorqueResidualHealthEstimator(6, residual_threshold)
     home = data.qpos[qids].copy()
     last_command = home.copy()
 
@@ -132,6 +143,11 @@ def main():
     steps = int(np.ceil(args.seconds / model.opt.timestep))
     counts = {"execute": 0, "retime": 0, "reject": 0}
     policy_decisions = 0
+    latest_residual = np.zeros(6)
+    latest_signed_residual = np.zeros(6)
+    latest_residual_ratio = np.zeros(6)
+    latest_clamp = False
+    rng = np.random.default_rng(0)
     viewer = None
     if args.viewer:
         try:
@@ -161,10 +177,35 @@ def main():
                 # and holds the approved target between policy decisions.
                 proposed = home.copy()
                 proposed[args.joint - 1] += args.amplitude * np.sin(2 * np.pi * args.frequency * t)
-                health_by_joint = health_estimator.update(proposed, measured)
+                # Use the previous interval's effort residual to estimate
+                # current actuator capability. Position tracking remains logged,
+                # but no longer drives the runtime health value.
+                health_by_joint = torque_health.update(latest_residual)
                 capability_by_joint = np.clip(health_by_joint * args.capability, 0.0, 1.0)
-                decision = filt.filter(last_command, proposed, capability_by_joint)
+                if args.bypass_filter:
+                    decision = type("Decision", (), {"status": "execute", "reason": "filter bypassed for measurement", "action": proposed.copy()})()
+                else:
+                    decision = filt.filter(last_command, proposed, capability_by_joint)
                 health = float(np.mean(health_by_joint))
+                # Evaluate expected effort using the healthy model at the same
+                # observed state and approved control. This is diagnostic only;
+                # it does not yet modify the safety limits.
+                reference_data.qpos[:] = data.qpos
+                reference_data.qvel[:] = data.qvel
+                reference_data.act[:] = data.act
+                for i, actuator in enumerate(actuators):
+                    reference_data.ctrl[actuator] = decision.action[i]
+                    data.ctrl[actuator] = decision.action[i]
+                mujoco.mj_forward(reference_model, reference_data)
+                mujoco.mj_forward(model, data)
+                tau_expected = reference_data.actuator_force[reference_actuators].copy()
+                tau_measured = data.actuator_force[actuators].copy()
+                if args.effort_sensor_noise_sigma:
+                    tau_measured += rng.normal(0.0, args.effort_sensor_noise_sigma, size=6)
+                latest_signed_residual = tau_measured - tau_expected
+                latest_residual = np.abs(latest_signed_residual)
+                latest_residual_ratio = latest_residual / residual_threshold
+                latest_clamp = decision.status != "execute"
                 counts[decision.status] += 1
                 policy_decisions += 1
                 last_command = decision.action.copy()
@@ -175,7 +216,8 @@ def main():
             q = data.qpos[qids].copy()
             v = data.qvel[vids].copy()
             effort = data.qfrc_actuator[vids].copy()
-            rows.append([data.time, decision.status, decision.reason, health, *capability_by_joint, *proposed, *decision.action, *q, *v, *effort])
+            actuator_force = data.actuator_force[actuators].copy()
+            rows.append([data.time, decision.status, decision.reason, health, latest_clamp, *capability_by_joint, *latest_signed_residual, *latest_residual, *latest_residual_ratio, *proposed, *decision.action, *q, *v, *effort, *actuator_force])
             if mirror_transport is not None and data.time >= next_mirror_time:
                 next_mirror_time += 0.05
                 payload = {
@@ -185,7 +227,8 @@ def main():
                     "timestamp": time.time(), "source_type": "sim", "source_subtype": "shape_safe_execution",
                     "session_id": run_id, "shape": {"decision": decision.status, "reason": decision.reason,
                     "health_mean": health, "capability": capability_by_joint.tolist(), "policy_target": proposed.tolist(),
-                    "filtered_target": decision.action.tolist()}
+                    "filtered_target": decision.action.tolist(), "effort_residual_signed": latest_signed_residual.tolist(), "effort_residual": latest_residual.tolist(),
+                    "effort_residual_ratio": latest_residual_ratio.tolist(), "safety_clamp_active": latest_clamp}
                 }
                 if mirror_queue.full():
                     try: mirror_queue.get_nowait()
@@ -204,12 +247,12 @@ def main():
         if viewer is not None:
             viewer.close()
 
-    header = ["time_s", "decision", "reason", "health_mean", *[f"capability_{i}" for i in range(1, 7)], *[f"policy_{i}_rad" for i in range(1, 7)], *[f"filtered_{i}_rad" for i in range(1, 7)], *[f"measured_{i}_rad" for i in range(1, 7)], *[f"velocity_{i}_rad_s" for i in range(1, 7)], *[f"effort_{i}_nm" for i in range(1, 7)]]
+    header = ["time_s", "decision", "reason", "health_mean", "safety_clamp_active", *[f"capability_{i}" for i in range(1, 7)], *[f"effort_residual_signed_{i}_nm" for i in range(1, 7)], *[f"effort_residual_{i}_nm" for i in range(1, 7)], *[f"effort_residual_ratio_{i}" for i in range(1, 7)], *[f"policy_{i}_rad" for i in range(1, 7)], *[f"filtered_{i}_rad" for i in range(1, 7)], *[f"measured_{i}_rad" for i in range(1, 7)], *[f"velocity_{i}_rad_s" for i in range(1, 7)], *[f"effort_{i}_nm" for i in range(1, 7)], *[f"actuator_force_{i}_nm" for i in range(1, 7)]]
     with (output / "telemetry.csv").open("w", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(header)
         writer.writerows(rows)
-    (output / "summary.txt").write_text(f"scene={args.scene.resolve()}\nphysics_steps={steps}\npolicy_rate_hz={args.policy_rate_hz}\npolicy_decisions={policy_decisions}\ncapability_multiplier={args.capability}\nactuator_force_scale={args.actuator_force_scale}\ndecisions={counts}\nmirror={mirror_stats}\n")
+    (output / "summary.txt").write_text(f"scene={args.scene.resolve()}\nphysics_steps={steps}\npolicy_rate_hz={args.policy_rate_hz}\npolicy_decisions={policy_decisions}\ncapability_multiplier={args.capability}\nactuator_force_scale={args.actuator_force_scale}\neffort_residual_threshold_nm={residual_threshold}\ndecisions={counts}\nmirror={mirror_stats}\n")
     print(f"Completed safe local execution: {output}")
     print(f"Decisions: {counts}")
     print(f"Policy decisions: {policy_decisions} at {args.policy_rate_hz:g} Hz")
