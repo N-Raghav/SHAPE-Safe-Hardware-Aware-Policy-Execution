@@ -16,7 +16,7 @@ import mujoco
 import numpy as np
 import yaml
 
-from safe_execution import TorqueResidualHealthEstimator, PredictiveSafetyFilter
+from safe_execution import CompositeResidualDetector, TorqueResidualHealthEstimator, PredictiveSafetyFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -38,11 +38,18 @@ def main():
     parser.add_argument("--amplitude", type=float, default=0.7)
     parser.add_argument("--frequency", type=float, default=0.5)
     parser.add_argument("--joint", type=int, default=2, choices=range(1, 7), help="joint receiving the test trajectory")
+    parser.add_argument("--multi-joint", action="store_true", help="run a coordinated six-joint trajectory")
+    parser.add_argument("--multi-scale", type=float, default=1.0, help="scale coordinated multi-joint amplitudes")
     parser.add_argument("--policy-rate-hz", type=float, default=20.0, help="policy and SHAPE decision rate")
     parser.add_argument("--capability", type=float, default=1.0, help="fault-injection multiplier applied to estimated capability")
     parser.add_argument("--actuator-force-scale", type=float, default=1.0, help="scale MuJoCo actuator force limits to inject plant degradation")
+    parser.add_argument("--friction-scale", type=float, default=1.0, help="scale MuJoCo joint friction loss")
+    parser.add_argument("--damping-scale", type=float, default=1.0, help="scale MuJoCo joint damping")
     parser.add_argument("--effort-noise-sigma", type=float, default=0.001, help="assumed effort-measurement noise sigma (N m)")
     parser.add_argument("--effort-sensor-noise-sigma", type=float, default=0.0, help="simulated measurement noise added to active actuator effort")
+    parser.add_argument("--velocity-residual-noise-sigma", type=float, default=0.0)
+    parser.add_argument("--acceleration-residual-noise-sigma", type=float, default=0.0)
+    parser.add_argument("--passive-residual-noise-sigma", type=float, default=0.0)
     parser.add_argument("--config", type=Path, default=ROOT / "configs/safety_limits.yaml")
     parser.add_argument("--viewer", action="store_true", help="open the interactive MuJoCo GUI")
     parser.add_argument("--mirror", action="store_true", help="publish filtered local state to the Cyberwave twin")
@@ -50,6 +57,8 @@ def main():
     args = parser.parse_args()
     if not 0 < args.actuator_force_scale <= 1.0:
         parser.error("--actuator-force-scale must be in (0, 1]")
+    if args.friction_scale <= 0 or args.damping_scale <= 0:
+        parser.error("friction and damping scales must be positive")
     if not 1 <= args.policy_rate_hz <= 100:
         parser.error("--policy-rate-hz must be between 1 and 100 Hz")
     if args.effort_sensor_noise_sigma < 0:
@@ -78,13 +87,19 @@ def main():
     if args.actuator_force_scale < 1.0:
         for actuator in actuators:
             model.actuator_forcerange[actuator, :] *= args.actuator_force_scale
+    model.dof_frictionloss[vids] *= args.friction_scale
+    model.dof_damping[vids] *= args.damping_scale
     reference_joints = resolve_joints(reference_model)
     reference_qids = reference_model.jnt_qposadr[reference_joints]
+    reference_vids = reference_model.jnt_dofadr[reference_joints]
     reference_actuators = actuators
-    residual_threshold = max(3.0 * args.effort_noise_sigma, 1e-6)
-
     config = yaml.safe_load(args.config.read_text()) if args.config.exists() else {}
     configured = config.get("joints", {})
+    noise_sigma = np.array([configured.get(f"_{i}", {}).get("effort_noise_sigma", args.effort_noise_sigma) for i in range(1, 7)], dtype=float)
+    residual_threshold = np.maximum(3.0 * noise_sigma, 1e-6)
+    velocity_threshold = np.array([configured.get(f"_{i}", {}).get("velocity_residual_threshold", 0.02) for i in range(1, 7)], dtype=float)
+    acceleration_threshold = np.array([configured.get(f"_{i}", {}).get("acceleration_residual_threshold", 1.0) for i in range(1, 7)], dtype=float)
+    passive_threshold = np.array([configured.get(f"_{i}", {}).get("passive_force_residual_threshold", 0.05) for i in range(1, 7)], dtype=float)
     lower = np.array([configured.get(f"_{i}", {}).get("position_min", model.jnt_range[joints[i-1], 0]) for i in range(1, 7)], dtype=float)
     upper = np.array([configured.get(f"_{i}", {}).get("position_max", model.jnt_range[joints[i-1], 1]) for i in range(1, 7)], dtype=float)
     max_velocity = np.array([configured.get(f"_{i}", {}).get("max_velocity_rad_s", 2.0) for i in range(1, 7)], dtype=float)
@@ -93,6 +108,7 @@ def main():
     max_step = max_velocity / args.policy_rate_hz
     filt = PredictiveSafetyFilter(lower, upper, max_step, capability=np.ones(6))
     torque_health = TorqueResidualHealthEstimator(6, residual_threshold)
+    composite_detector = CompositeResidualDetector(residual_threshold, velocity_threshold, acceleration_threshold, passive_threshold)
     home = data.qpos[qids].copy()
     last_command = home.copy()
 
@@ -146,7 +162,12 @@ def main():
     latest_residual = np.zeros(6)
     latest_signed_residual = np.zeros(6)
     latest_residual_ratio = np.zeros(6)
+    latest_velocity_residual = np.zeros(6)
+    latest_acceleration_residual = np.zeros(6)
+    latest_passive_residual = np.zeros(6)
     latest_clamp = False
+    latest_health_alarm = np.zeros(6, dtype=bool)
+    latest_residual_ratios = {"effort": np.zeros(6), "velocity": np.zeros(6), "acceleration": np.zeros(6), "passive": np.zeros(6)}
     rng = np.random.default_rng(0)
     viewer = None
     if args.viewer:
@@ -176,7 +197,12 @@ def main():
                 # The policy and SHAPE run at policy_rate_hz; MuJoCo runs faster
                 # and holds the approved target between policy decisions.
                 proposed = home.copy()
-                proposed[args.joint - 1] += args.amplitude * np.sin(2 * np.pi * args.frequency * t)
+                if args.multi_joint:
+                    amplitudes = np.array([0.20, 0.25, 0.22, 0.18, 0.20, 0.10])
+                    frequencies = np.array([0.20, 0.25, 0.30, 0.20, 0.35, 0.15])
+                    proposed += args.multi_scale * amplitudes * np.sin(2 * np.pi * frequencies * t)
+                else:
+                    proposed[args.joint - 1] += args.amplitude * np.sin(2 * np.pi * args.frequency * t)
                 # Use the previous interval's effort residual to estimate
                 # current actuator capability. Position tracking remains logged,
                 # but no longer drives the runtime health value.
@@ -212,12 +238,45 @@ def main():
                 next_policy_time += policy_dt
             for i, actuator in enumerate(actuators):
                 data.ctrl[actuator] = decision.action[i]
+            # Sample effort residual at every physics step. The policy decision
+            # remains 20 Hz, but short saturation/friction events must not be
+            # missed between policy ticks.
+            reference_data.qpos[:] = data.qpos
+            reference_data.qvel[:] = data.qvel
+            reference_data.act[:] = data.act
+            for i, actuator in enumerate(reference_actuators):
+                reference_data.ctrl[actuator] = decision.action[i]
+            mujoco.mj_forward(reference_model, reference_data)
+            mujoco.mj_forward(model, data)
+            tau_expected = reference_data.actuator_force[reference_actuators].copy()
+            tau_measured = data.actuator_force[actuators].copy()
+            if args.effort_sensor_noise_sigma:
+                tau_measured += rng.normal(0.0, args.effort_sensor_noise_sigma, size=6)
+            latest_signed_residual = tau_measured - tau_expected
+            latest_residual = np.abs(latest_signed_residual)
+            latest_residual_ratio = latest_residual / residual_threshold
+            health_by_joint = torque_health.update(latest_residual)
+            capability_by_joint = np.clip(health_by_joint * args.capability, 0.0, 1.0)
             mujoco.mj_step(model, data)
+            mujoco.mj_step(reference_model, reference_data)
             q = data.qpos[qids].copy()
             v = data.qvel[vids].copy()
+            qacc = data.qacc[vids].copy()
+            ref_v = reference_data.qvel[reference_vids].copy()
+            ref_acc = reference_data.qacc[reference_vids].copy()
+            latest_velocity_residual = v - ref_v
+            latest_acceleration_residual = qacc - ref_acc
+            latest_passive_residual = data.qfrc_passive[vids].copy() - reference_data.qfrc_passive[reference_vids].copy()
+            if args.velocity_residual_noise_sigma:
+                latest_velocity_residual += rng.normal(0.0, args.velocity_residual_noise_sigma, size=6)
+            if args.acceleration_residual_noise_sigma:
+                latest_acceleration_residual += rng.normal(0.0, args.acceleration_residual_noise_sigma, size=6)
+            if args.passive_residual_noise_sigma:
+                latest_passive_residual += rng.normal(0.0, args.passive_residual_noise_sigma, size=6)
+            latest_residual_ratios, latest_health_alarm = composite_detector.update(latest_residual, latest_velocity_residual, latest_acceleration_residual, latest_passive_residual)
             effort = data.qfrc_actuator[vids].copy()
             actuator_force = data.actuator_force[actuators].copy()
-            rows.append([data.time, decision.status, decision.reason, health, latest_clamp, *capability_by_joint, *latest_signed_residual, *latest_residual, *latest_residual_ratio, *proposed, *decision.action, *q, *v, *effort, *actuator_force])
+            rows.append([data.time, decision.status, decision.reason, health, latest_clamp, *latest_health_alarm, *capability_by_joint, *latest_signed_residual, *latest_residual, *latest_residual_ratio, *latest_residual_ratios["velocity"], *latest_residual_ratios["acceleration"], *latest_residual_ratios["passive"], *latest_velocity_residual, *latest_acceleration_residual, *latest_passive_residual, *proposed, *decision.action, *q, *v, *qacc, *effort, *actuator_force])
             if mirror_transport is not None and data.time >= next_mirror_time:
                 next_mirror_time += 0.05
                 payload = {
@@ -228,7 +287,10 @@ def main():
                     "session_id": run_id, "shape": {"decision": decision.status, "reason": decision.reason,
                     "health_mean": health, "capability": capability_by_joint.tolist(), "policy_target": proposed.tolist(),
                     "filtered_target": decision.action.tolist(), "effort_residual_signed": latest_signed_residual.tolist(), "effort_residual": latest_residual.tolist(),
-                    "effort_residual_ratio": latest_residual_ratio.tolist(), "safety_clamp_active": latest_clamp}
+                    "effort_residual_ratio": latest_residual_ratio.tolist(), "velocity_residual": latest_velocity_residual.tolist(),
+                    "health_alarm": latest_health_alarm.tolist(),
+                    "acceleration_residual": latest_acceleration_residual.tolist(), "passive_force_residual": latest_passive_residual.tolist(),
+                    "safety_clamp_active": latest_clamp}
                 }
                 if mirror_queue.full():
                     try: mirror_queue.get_nowait()
@@ -247,7 +309,7 @@ def main():
         if viewer is not None:
             viewer.close()
 
-    header = ["time_s", "decision", "reason", "health_mean", "safety_clamp_active", *[f"capability_{i}" for i in range(1, 7)], *[f"effort_residual_signed_{i}_nm" for i in range(1, 7)], *[f"effort_residual_{i}_nm" for i in range(1, 7)], *[f"effort_residual_ratio_{i}" for i in range(1, 7)], *[f"policy_{i}_rad" for i in range(1, 7)], *[f"filtered_{i}_rad" for i in range(1, 7)], *[f"measured_{i}_rad" for i in range(1, 7)], *[f"velocity_{i}_rad_s" for i in range(1, 7)], *[f"effort_{i}_nm" for i in range(1, 7)], *[f"actuator_force_{i}_nm" for i in range(1, 7)]]
+    header = ["time_s", "decision", "reason", "health_mean", "safety_clamp_active", *[f"health_alarm_{i}" for i in range(1, 7)], *[f"capability_{i}" for i in range(1, 7)], *[f"effort_residual_signed_{i}_nm" for i in range(1, 7)], *[f"effort_residual_{i}_nm" for i in range(1, 7)], *[f"effort_residual_ratio_{i}" for i in range(1, 7)], *[f"velocity_residual_ratio_{i}" for i in range(1, 7)], *[f"acceleration_residual_ratio_{i}" for i in range(1, 7)], *[f"passive_force_residual_ratio_{i}" for i in range(1, 7)], *[f"velocity_residual_{i}_rad_s" for i in range(1, 7)], *[f"acceleration_residual_{i}_rad_s2" for i in range(1, 7)], *[f"passive_force_residual_{i}_nm" for i in range(1, 7)], *[f"policy_{i}_rad" for i in range(1, 7)], *[f"filtered_{i}_rad" for i in range(1, 7)], *[f"measured_{i}_rad" for i in range(1, 7)], *[f"velocity_{i}_rad_s" for i in range(1, 7)], *[f"acceleration_{i}_rad_s2" for i in range(1, 7)], *[f"effort_{i}_nm" for i in range(1, 7)], *[f"actuator_force_{i}_nm" for i in range(1, 7)]]
     with (output / "telemetry.csv").open("w", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(header)

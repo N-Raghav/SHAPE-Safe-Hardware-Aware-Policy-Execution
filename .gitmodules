@@ -1,0 +1,3 @@
+[submodule "external/so101-policy-lab"]
+	path = external/so101-policy-lab
+	url = https://github.com/noah-wardlow/so101-policy-lab.git

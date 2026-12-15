@@ -31,8 +31,8 @@ class HealthEstimator:
 class TorqueResidualHealthEstimator:
     """Convert effort residuals into a per-joint capability estimate."""
 
-    def __init__(self, joints: int, threshold: float, window: int = 20):
-        self.threshold = max(float(threshold), 1e-9)
+    def __init__(self, joints: int, threshold, window: int = 20):
+        self.threshold = np.maximum(np.asarray(threshold, dtype=float), 1e-9)
         self.window = window
         self.residuals = []
         self.joints = joints
@@ -43,8 +43,38 @@ class TorqueResidualHealthEstimator:
         self.residuals = self.residuals[-self.window:]
         rms = np.sqrt(np.mean(np.square(self.residuals), axis=0))
         ratio = rms / self.threshold
-        # Conservative smooth capability proxy; calibration comes from healthy runs.
-        return np.clip(1.0 / (1.0 + ratio), 0.0, 1.0)
+        # Residuals within the calibrated healthy band must not throttle the
+        # robot. Only excess residual above the threshold reduces capability.
+        capability = np.ones_like(ratio)
+        abnormal = ratio > 1.0
+        capability[abnormal] = 1.0 / ratio[abnormal]
+        return np.clip(capability, 0.0, 1.0)
+
+
+class CompositeResidualDetector:
+    """Track calibrated multi-signal residual ratios and persistent alarms."""
+
+    def __init__(self, effort_threshold, velocity_threshold, acceleration_threshold, passive_threshold, persistence=3):
+        self.thresholds = {
+            "effort": np.maximum(np.asarray(effort_threshold, dtype=float), 1e-9),
+            "velocity": np.maximum(np.asarray(velocity_threshold, dtype=float), 1e-9),
+            "acceleration": np.maximum(np.asarray(acceleration_threshold, dtype=float), 1e-9),
+            "passive": np.maximum(np.asarray(passive_threshold, dtype=float), 1e-9),
+        }
+        self.persistence = persistence
+        self.count = np.zeros_like(self.thresholds["effort"], dtype=int)
+
+    def update(self, effort, velocity, acceleration, passive):
+        ratios = {
+            "effort": np.abs(effort) / self.thresholds["effort"],
+            "velocity": np.abs(velocity) / self.thresholds["velocity"],
+            "acceleration": np.abs(acceleration) / self.thresholds["acceleration"],
+            "passive": np.abs(passive) / self.thresholds["passive"],
+        }
+        abnormal = np.maximum.reduce([v > 1.0 for v in ratios.values()])
+        self.count = np.where(abnormal, self.count + 1, 0)
+        alarm = self.count >= self.persistence
+        return ratios, alarm
 
 
 class PredictiveSafetyFilter:
