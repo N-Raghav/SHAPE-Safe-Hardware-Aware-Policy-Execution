@@ -1,0 +1,72 @@
+# SHAPE limits calibrated by scripts/calibrate_shape.py on the Policy Lab SO101.xml
+# with injected sensor noise. Simulation calibration only: thresholds MUST be
+# re-fit on the physical arm, where model mismatch, not sensor noise, dominates.
+# Position limits are the intersection of safety_limits.yaml and the model ctrlrange.
+joints:
+  _1:
+    position_min: -1.91986
+    position_max: 1.91986
+    max_velocity_rad_s: 4.0
+    effort_noise_sigma: 0.001
+    effort_residual_threshold: 0.004165
+    velocity_residual_threshold: 0.008653
+    acceleration_residual_threshold: 0.874374
+    passive_force_residual_threshold: 0.042761
+    torque_residual_threshold: 0.03493
+  _2:
+    position_min: -1.74533
+    position_max: 1.74533
+    max_velocity_rad_s: 4.0
+    effort_noise_sigma: 0.001
+    effort_residual_threshold: 0.00409
+    velocity_residual_threshold: 0.008297
+    acceleration_residual_threshold: 0.803387
+    passive_force_residual_threshold: 0.041561
+    torque_residual_threshold: 0.032933
+  _3:
+    position_min: -1.69
+    position_max: 1.5708
+    max_velocity_rad_s: 4.0
+    effort_noise_sigma: 0.001
+    effort_residual_threshold: 0.004165
+    velocity_residual_threshold: 0.008612
+    acceleration_residual_threshold: 0.910267
+    passive_force_residual_threshold: 0.041333
+    torque_residual_threshold: 0.032247
+  _4:
+    position_min: -1.65806
+    position_max: 1.65806
+    max_velocity_rad_s: 4.0
+    effort_noise_sigma: 0.001
+    effort_residual_threshold: 0.004073
+    velocity_residual_threshold: 0.008201
+    acceleration_residual_threshold: 0.8279
+    passive_force_residual_threshold: 0.041043
+    torque_residual_threshold: 0.023957
+  _5:
+    position_min: -2.74385
+    position_max: 2.79253
+    max_velocity_rad_s: 4.0
+    effort_noise_sigma: 0.001
+    effort_residual_threshold: 0.004192
+    velocity_residual_threshold: 0.008091
+    acceleration_residual_threshold: 0.908946
+    passive_force_residual_threshold: 0.046673
+    torque_residual_threshold: 0.025493
+  _6:
+    position_min: -0.17453
+    position_max: 1.74533
+    max_velocity_rad_s: 7.0
+    effort_noise_sigma: 0.001
+    effort_residual_threshold: 0.005613
+    velocity_residual_threshold: 0.009058
+    acceleration_residual_threshold: 0.82973
+    passive_force_residual_threshold: 0.044321
+    torque_residual_threshold: 0.023238
+health:
+  window_s: 0.1
+  persistence: 3
+  c_min: 0.25
+  recover_per_s: 0.5
+  severe_track_rad: 0.15
+  severe_hold_s: 0.5

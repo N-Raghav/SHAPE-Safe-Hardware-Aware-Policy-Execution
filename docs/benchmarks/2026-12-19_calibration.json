@@ -1,0 +1,177 @@
+{
+  "episodes": 20,
+  "bypass": {
+    "success_rate": 1.0,
+    "mean_duration_s": 7.5092499999999545,
+    "j2_saturation_pct": 35.443568769410376,
+    "j2_max_tracking_error_rad": 0.8503499999999999
+  },
+  "clean_qvel_p99": [
+    4.334,
+    4.938,
+    4.946,
+    4.458,
+    4.71,
+    4.779
+  ],
+  "thresholds": {
+    "effort": [
+      0.004165,
+      0.00409,
+      0.004165,
+      0.004073,
+      0.004192,
+      0.005613
+    ],
+    "velocity": [
+      0.008653,
+      0.008297,
+      0.008612,
+      0.008201,
+      0.008091,
+      0.009058
+    ],
+    "acceleration": [
+      0.874374,
+      0.803387,
+      0.910267,
+      0.8279,
+      0.908946,
+      0.82973
+    ],
+    "passive": [
+      0.042761,
+      0.041561,
+      0.041333,
+      0.041043,
+      0.046673,
+      0.044321
+    ],
+    "torque": [
+      0.03493,
+      0.032933,
+      0.032247,
+      0.023957,
+      0.025493,
+      0.023238
+    ]
+  },
+  "sweep": {
+    "uniform_1.5": {
+      "rate_rad_s": [
+        1.5,
+        1.5,
+        1.5,
+        1.5,
+        1.5,
+        7.0
+      ],
+      "success_rate": 1.0,
+      "mean_duration_s": 9.7405000000002,
+      "false_clamp_pct": 37.71046415285106,
+      "per_joint_clamp_pct": [
+        10.76,
+        23.36,
+        35.25,
+        17.18,
+        15.34,
+        0.0
+      ],
+      "j2_saturation_pct": 31.77512824358609,
+      "j2_max_tracking_error_rad": 0.06714500000000001
+    },
+    "uniform_2": {
+      "rate_rad_s": [
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        7.0
+      ],
+      "success_rate": 1.0,
+      "mean_duration_s": 9.390500000000147,
+      "false_clamp_pct": 28.53236196066648,
+      "per_joint_clamp_pct": [
+        8.31,
+        17.28,
+        26.67,
+        12.84,
+        11.61,
+        0.0
+      ],
+      "j2_saturation_pct": 29.64067255524958,
+      "j2_max_tracking_error_rad": 0.09413999999999999
+    },
+    "uniform_3": {
+      "rate_rad_s": [
+        3.0,
+        3.0,
+        3.0,
+        3.0,
+        3.0,
+        7.0
+      ],
+      "success_rate": 1.0,
+      "mean_duration_s": 8.977500000000088,
+      "false_clamp_pct": 17.62568348659592,
+      "per_joint_clamp_pct": [
+        5.51,
+        10.39,
+        16.82,
+        7.44,
+        7.34,
+        0.0
+      ],
+      "j2_saturation_pct": 27.383569846058197,
+      "j2_max_tracking_error_rad": 0.1614
+    },
+    "uniform_4": {
+      "rate_rad_s": [
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        7.0
+      ],
+      "success_rate": 1.0,
+      "mean_duration_s": 7.017499999999906,
+      "false_clamp_pct": 14.665206273225412,
+      "per_joint_clamp_pct": [
+        4.85,
+        5.65,
+        13.15,
+        5.99,
+        6.38,
+        0.0
+      ],
+      "j2_saturation_pct": 37.452101244147435,
+      "j2_max_tracking_error_rad": 0.23588500000000004
+    },
+    "measured_p99_qvel": {
+      "rate_rad_s": [
+        4.33,
+        4.94,
+        4.95,
+        4.46,
+        4.71,
+        7.0
+      ],
+      "success_rate": 1.0,
+      "mean_duration_s": 6.893249999999893,
+      "false_clamp_pct": 10.088794712538322,
+      "per_joint_clamp_pct": [
+        4.66,
+        4.57,
+        8.33,
+        4.61,
+        4.8,
+        0.0
+      ],
+      "j2_saturation_pct": 37.80499625168664,
+      "j2_max_tracking_error_rad": 0.367365
+    }
+  },
+  "chosen": "uniform_4"
+}
