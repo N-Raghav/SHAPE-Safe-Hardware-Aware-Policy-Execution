@@ -62,13 +62,11 @@ def main():
                 "mean_duration_s": float(np.mean([r["duration_s"] for r in rows])),
                 "false_clamp_pct": float(np.mean([r["intervention_pct"] for r in rows])),
                 "per_joint_clamp_pct": np.mean([r["joint_clamp_pct"] for r in rows], axis=0).round(2).tolist(),
-                "j2_saturation_pct": float(np.mean([r["fault_joint_saturation_pct"] for r in rows])),
                 "j2_max_tracking_error_rad": float(np.mean([r["max_tracking_error_rad"][1] for r in rows])),
             }
             print(f"{name:20s} {sweep[name]}")
     bypass_stats = {
         "success_rate": bypass_success, "mean_duration_s": bypass_duration,
-        "j2_saturation_pct": float(np.mean([r["fault_joint_saturation_pct"] for r in clean])),
         "j2_max_tracking_error_rad": float(np.mean([r["max_tracking_error_rad"][1] for r in clean])),
     }
     ok = {k: v for k, v in sweep.items() if v["success_rate"] >= bypass_success and v["mean_duration_s"] <= 1.1 * bypass_duration}
@@ -77,7 +75,9 @@ def main():
     print(f"bypass {bypass_stats}\nchosen: {chosen}")
 
     out = {"joints": {}, "health": {"window_s": 0.1, "persistence": 3, "c_min": 0.25, "recover_per_s": 0.5,
-                                    "severe_track_rad": 0.15, "severe_hold_s": 0.5}}
+                                    "severe_track_rad": 0.15, "severe_hold_s": 0.5,
+                                    "leash_rad": 0.1, "stall_vel": 0.05, "stall_hold_s": 1.0, "stall_hold_contact_s": 3.0,
+                                    "torque_in_contact": True}}
     for i in range(6):
         out["joints"][f"_{i + 1}"] = {
             "position_min": round(float(lower[i]), 5), "position_max": round(float(upper[i]), 5),

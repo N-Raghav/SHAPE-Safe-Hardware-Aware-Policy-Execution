@@ -17,7 +17,13 @@ up on its neighbours through the mass matrix, which makes them poor for attribut
 The torque residual is exact (M @ dqacc equals the true generalized-force
 difference) but a weak joint genuinely changes friction-constraint and contact
 forces on its neighbours, so torque only counts against the joint where its
-normalised ratio is largest. Effort and passive are attributed as-is.
+normalised ratio is largest. In contact (torque_valid False) a weak joint
+redistributes contact forces onto healthy joints (a weak elbow pressing the arm
+into the table shows up on the shoulder and gripper), so attribution from M @ dqacc
+is unreliable there. Set torque_in_contact=False to drop the torque channel while
+in contact: it removes those false alarms but lets real friction alarms drop out
+mid-carry (see docs/shape_benchmark_results.md for the trade-off). Effort and passive are
+attributed as-is at all times.
 
 Capability (how much of joint j's torque budget is left) is physical, not
 statistical:  loss_j = peak-held windowed RMS of the local torque-equivalent
@@ -35,6 +41,12 @@ command (|command - measured| > severe_track_rad) for severe_hold_s. Then the ga
 latches and holds the last approved command. A torque-loss threshold alone was
 too conservative: a damped joint can have most of its torque budget eaten by the
 fault yet still track well once slowed down.
+Stall stop: an alarmed joint (at any capability) that is held back by the
+leash (lagging >= 0.9 x leash) and not moving (|qvel| < stall_vel) for stall_hold_s
+also latches the fallback. It cannot reach its target, and pushing at the torque
+limit indefinitely overheats a real servo. In contact the window is longer
+(stall_hold_contact_s) because the policy presses into the table on purpose while
+grasping and placing.
 """
 from __future__ import annotations
 
@@ -79,7 +91,8 @@ class ShapeGate:
 
 class HealthMonitor:
     def __init__(self, thresholds: dict, torque_limit, physics_dt, window_s=0.1, persistence=3,
-                 c_min=0.25, recover_per_s=0.5, severe_track_rad=0.15, severe_hold_s=0.5, joints=6):
+                 c_min=0.25, recover_per_s=0.5, severe_track_rad=0.15, severe_hold_s=0.5,
+                 leash_rad=0.1, stall_vel=0.05, stall_hold_s=1.0, stall_hold_contact_s=3.0, torque_in_contact=True, joints=6):
         self.th = {k: np.maximum(np.asarray(thresholds[k], float), 1e-9) for k in CHANNELS if k in thresholds}
         self.tau_max = np.asarray(torque_limit, float)
         self.n = max(1, int(round(window_s / physics_dt)))
@@ -88,6 +101,11 @@ class HealthMonitor:
         self.i = 0
         self.c_min, self.recover = c_min, recover_per_s
         self.severe_track, self.severe_steps = severe_track_rad, int(round(severe_hold_s / physics_dt))
+        self.leash, self.stall_vel, self.stall_steps = leash_rad, stall_vel, int(round(stall_hold_s / physics_dt))
+        self.stall_steps_contact = int(round(stall_hold_contact_s / physics_dt))
+        self.torque_in_contact = torque_in_contact
+        self.stall_count = np.zeros(joints, int)
+        self.fallback_reason = None
         self.capability = np.ones(joints)
         self.loss = np.zeros(joints)
         self.ratio = {k: np.zeros(joints) for k in self.th}
@@ -96,10 +114,12 @@ class HealthMonitor:
         self.severe_count = np.zeros(joints, int)
         self.fallback = False
 
-    def update(self, residuals: dict, tracking_error=None):
+    def update(self, residuals: dict, tracking_error=None, qvel=None, torque_valid=True):
         self.ratio = {k: np.abs(residuals[k]) / self.th[k] for k in self.th}
         dominant = np.zeros_like(self.ratio["torque"], bool)
-        dominant[np.argmax(self.ratio["torque"])] = True
+        if torque_valid or self.torque_in_contact:
+            dominant[np.argmax(self.ratio["torque"])] = True
+
         torque_ratio = np.where(dominant, self.ratio["torque"], 0.0)
         torque_abs = np.where(dominant, np.abs(residuals["torque"]), 0.0)
         local = np.max([self.ratio["effort"], self.ratio["passive"], torque_ratio], axis=0)
@@ -116,5 +136,12 @@ class HealthMonitor:
         exhausted = self.capability <= self.c_min + 1e-9
         lagging = np.zeros_like(self.alarm) if tracking_error is None else np.abs(tracking_error) > self.severe_track
         self.severe_count = np.where(self.alarm & exhausted & lagging, self.severe_count + 1, 0)
-        self.fallback |= bool(np.any(self.severe_count >= self.severe_steps))  # latched until reset
+        if qvel is not None and tracking_error is not None:
+            stalled = self.alarm & (np.abs(tracking_error) >= 0.9 * self.leash) & (np.abs(qvel) < self.stall_vel)
+            self.stall_count = np.where(stalled, self.stall_count + 1, 0)
+        if not self.fallback:  # latched until reset
+            if np.any(self.severe_count >= self.severe_steps):
+                self.fallback, self.fallback_reason = True, "lost_tracking"
+            elif np.any(self.stall_count >= (self.stall_steps_contact if not torque_valid else self.stall_steps)):
+                self.fallback, self.fallback_reason = True, "stall"
         return self.capability

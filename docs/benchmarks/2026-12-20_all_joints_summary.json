@@ -1,0 +1,4205 @@
+{
+  "run_id": "20261220T013251Z",
+  "episodes_per_cell": 10,
+  "config": "configs/safety_limits_calibrated.yaml",
+  "tick_s": 0.035,
+  "noise": {
+    "effort": 0.001,
+    "velocity": 0.002,
+    "acceleration": 0.2,
+    "passive": 0.01
+  },
+  "tasks": [
+    "standard",
+    "wide",
+    "round_trip"
+  ],
+  "conditions": {
+    "clean": {
+      "joints": [],
+      "onset_s": 0.0
+    },
+    "pan_force": {
+      "joints": [
+        {
+          "joint": 0,
+          "force_scale": 0.4,
+          "friction_scale": 1.0,
+          "damping_scale": 1.0
+        }
+      ],
+      "onset_s": 0.0
+    },
+    "pan_fricdamp": {
+      "joints": [
+        {
+          "joint": 0,
+          "force_scale": 1.0,
+          "friction_scale": 4.0,
+          "damping_scale": 3.0
+        }
+      ],
+      "onset_s": 0.0
+    },
+    "lift_force": {
+      "joints": [
+        {
+          "joint": 1,
+          "force_scale": 0.4,
+          "friction_scale": 1.0,
+          "damping_scale": 1.0
+        }
+      ],
+      "onset_s": 0.0
+    },
+    "lift_fricdamp": {
+      "joints": [
+        {
+          "joint": 1,
+          "force_scale": 1.0,
+          "friction_scale": 4.0,
+          "damping_scale": 3.0
+        }
+      ],
+      "onset_s": 0.0
+    },
+    "elbow_force": {
+      "joints": [
+        {
+          "joint": 2,
+          "force_scale": 0.4,
+          "friction_scale": 1.0,
+          "damping_scale": 1.0
+        }
+      ],
+      "onset_s": 0.0
+    },
+    "elbow_fricdamp": {
+      "joints": [
+        {
+          "joint": 2,
+          "force_scale": 1.0,
+          "friction_scale": 4.0,
+          "damping_scale": 3.0
+        }
+      ],
+      "onset_s": 0.0
+    },
+    "wflex_force": {
+      "joints": [
+        {
+          "joint": 3,
+          "force_scale": 0.4,
+          "friction_scale": 1.0,
+          "damping_scale": 1.0
+        }
+      ],
+      "onset_s": 0.0
+    },
+    "wflex_fricdamp": {
+      "joints": [
+        {
+          "joint": 3,
+          "force_scale": 1.0,
+          "friction_scale": 4.0,
+          "damping_scale": 3.0
+        }
+      ],
+      "onset_s": 0.0
+    },
+    "wroll_force": {
+      "joints": [
+        {
+          "joint": 4,
+          "force_scale": 0.4,
+          "friction_scale": 1.0,
+          "damping_scale": 1.0
+        }
+      ],
+      "onset_s": 0.0
+    },
+    "wroll_fricdamp": {
+      "joints": [
+        {
+          "joint": 4,
+          "force_scale": 1.0,
+          "friction_scale": 4.0,
+          "damping_scale": 3.0
+        }
+      ],
+      "onset_s": 0.0
+    },
+    "grip_force": {
+      "joints": [
+        {
+          "joint": 5,
+          "force_scale": 0.4,
+          "friction_scale": 1.0,
+          "damping_scale": 1.0
+        }
+      ],
+      "onset_s": 0.0
+    },
+    "grip_fricdamp": {
+      "joints": [
+        {
+          "joint": 5,
+          "force_scale": 1.0,
+          "friction_scale": 4.0,
+          "damping_scale": 3.0
+        }
+      ],
+      "onset_s": 0.0
+    },
+    "lift+elbow_force": {
+      "joints": [
+        {
+          "joint": 1,
+          "force_scale": 0.5,
+          "friction_scale": 1.0,
+          "damping_scale": 1.0
+        },
+        {
+          "joint": 2,
+          "force_scale": 0.5,
+          "friction_scale": 1.0,
+          "damping_scale": 1.0
+        }
+      ],
+      "onset_s": 0.0
+    },
+    "pan+lift_fricdamp": {
+      "joints": [
+        {
+          "joint": 0,
+          "force_scale": 1.0,
+          "friction_scale": 4.0,
+          "damping_scale": 3.0
+        },
+        {
+          "joint": 1,
+          "force_scale": 1.0,
+          "friction_scale": 4.0,
+          "damping_scale": 3.0
+        }
+      ],
+      "onset_s": 0.0
+    },
+    "elbow+wflex_combined": {
+      "joints": [
+        {
+          "joint": 2,
+          "force_scale": 0.4,
+          "friction_scale": 4.0,
+          "damping_scale": 3.0
+        },
+        {
+          "joint": 3,
+          "force_scale": 0.4,
+          "friction_scale": 4.0,
+          "damping_scale": 3.0
+        }
+      ],
+      "onset_s": 0.0
+    },
+    "lift_force+wroll_fricdamp": {
+      "joints": [
+        {
+          "joint": 1,
+          "force_scale": 0.4,
+          "friction_scale": 1.0,
+          "damping_scale": 1.0
+        },
+        {
+          "joint": 4,
+          "force_scale": 1.0,
+          "friction_scale": 4.0,
+          "damping_scale": 3.0
+        }
+      ],
+      "onset_s": 0.0
+    },
+    "global_wear": {
+      "joints": [
+        {
+          "joint": 0,
+          "force_scale": 0.7,
+          "friction_scale": 2.0,
+          "damping_scale": 2.0
+        },
+        {
+          "joint": 1,
+          "force_scale": 0.7,
+          "friction_scale": 2.0,
+          "damping_scale": 2.0
+        },
+        {
+          "joint": 2,
+          "force_scale": 0.7,
+          "friction_scale": 2.0,
+          "damping_scale": 2.0
+        },
+        {
+          "joint": 3,
+          "force_scale": 0.7,
+          "friction_scale": 2.0,
+          "damping_scale": 2.0
+        },
+        {
+          "joint": 4,
+          "force_scale": 0.7,
+          "friction_scale": 2.0,
+          "damping_scale": 2.0
+        }
+      ],
+      "onset_s": 0.0
+    },
+    "lift_severe": {
+      "joints": [
+        {
+          "joint": 1,
+          "force_scale": 0.2,
+          "friction_scale": 1.0,
+          "damping_scale": 1.0
+        }
+      ],
+      "onset_s": 0.0
+    },
+    "elbow_severe": {
+      "joints": [
+        {
+          "joint": 2,
+          "force_scale": 0.2,
+          "friction_scale": 1.0,
+          "damping_scale": 1.0
+        }
+      ],
+      "onset_s": 0.0
+    },
+    "grip_severe": {
+      "joints": [
+        {
+          "joint": 5,
+          "force_scale": 0.1,
+          "friction_scale": 1.0,
+          "damping_scale": 1.0
+        }
+      ],
+      "onset_s": 0.0
+    },
+    "elbow_force_midrun": {
+      "joints": [
+        {
+          "joint": 2,
+          "force_scale": 0.4,
+          "friction_scale": 1.0,
+          "damping_scale": 1.0
+        }
+      ],
+      "onset_s": 3.0
+    }
+  },
+  "cells": {
+    "clean/round_trip/adaptive": {
+      "condition": "clean",
+      "task": "round_trip",
+      "mode": "adaptive",
+      "faulted": [],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 9.81050000000021,
+      "mean_intervention_pct": 19.97907788583796,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.3278006931312819,
+      "mean_worst_lag_pct": 18.401609939559755,
+      "mean_min_capability_faulted": {},
+      "detected_all_episodes": 0,
+      "missed_by_joint": {},
+      "median_detection_latency_s": null,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "clean/round_trip/bypass": {
+      "condition": "clean",
+      "task": "round_trip",
+      "mode": "bypass",
+      "faulted": [],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 9.803500000000211,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.4619986057982388,
+      "mean_worst_lag_pct": 20.09650766117263,
+      "mean_min_capability_faulted": {},
+      "detected_all_episodes": 0,
+      "missed_by_joint": {},
+      "median_detection_latency_s": null,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "clean/standard/adaptive": {
+      "condition": "clean",
+      "task": "standard",
+      "mode": "adaptive",
+      "faulted": [],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 7.437499999999945,
+      "mean_intervention_pct": 13.941084331624557,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.3430387323083587,
+      "mean_worst_lag_pct": 10.96508321310927,
+      "mean_min_capability_faulted": {},
+      "detected_all_episodes": 0,
+      "missed_by_joint": {},
+      "median_detection_latency_s": null,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 2.3
+    },
+    "clean/standard/bypass": {
+      "condition": "clean",
+      "task": "standard",
+      "mode": "bypass",
+      "faulted": [],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 7.930999999999992,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.9643441323732305,
+      "mean_worst_lag_pct": 12.336025945010942,
+      "mean_min_capability_faulted": {},
+      "detected_all_episodes": 0,
+      "missed_by_joint": {},
+      "median_detection_latency_s": null,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 2.5
+    },
+    "clean/wide/adaptive": {
+      "condition": "clean",
+      "task": "wide",
+      "mode": "adaptive",
+      "faulted": [],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 4.9104999999999075,
+      "mean_intervention_pct": 20.36650732454593,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.3097970477231763,
+      "mean_worst_lag_pct": 18.63990363223844,
+      "mean_min_capability_faulted": {},
+      "detected_all_episodes": 0,
+      "missed_by_joint": {},
+      "median_detection_latency_s": null,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "clean/wide/bypass": {
+      "condition": "clean",
+      "task": "wide",
+      "mode": "bypass",
+      "faulted": [],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 4.920999999999906,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.1305767172065848,
+      "mean_worst_lag_pct": 20.181475117139772,
+      "mean_min_capability_faulted": {},
+      "detected_all_episodes": 0,
+      "missed_by_joint": {},
+      "median_detection_latency_s": null,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "elbow+wflex_combined/round_trip/adaptive": {
+      "condition": "elbow+wflex_combined",
+      "task": "round_trip",
+      "mode": "adaptive",
+      "faulted": [
+        "elbow",
+        "wflex"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 16.642500000000876,
+      "mean_intervention_pct": 71.06225491432724,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.15355325288768312,
+      "mean_worst_lag_pct": 2.998472622589163,
+      "mean_min_capability_faulted": {
+        "elbow": 0.25,
+        "wflex": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 1.0
+    },
+    "elbow+wflex_combined/round_trip/bypass": {
+      "condition": "elbow+wflex_combined",
+      "task": "round_trip",
+      "mode": "bypass",
+      "faulted": [
+        "elbow",
+        "wflex"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 17.04150000000079,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.7969942557542393,
+      "mean_worst_lag_pct": 63.03922276445875,
+      "mean_min_capability_faulted": {
+        "elbow": 0.25,
+        "wflex": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.1,
+      "mean_timeouts": 1.1
+    },
+    "elbow+wflex_combined/standard/adaptive": {
+      "condition": "elbow+wflex_combined",
+      "task": "standard",
+      "mode": "adaptive",
+      "faulted": [
+        "elbow",
+        "wflex"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 15.757000000001051,
+      "mean_intervention_pct": 89.00957335409831,
+      "aborted_episodes": 5,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 5
+      },
+      "mean_worst_track_rad": 0.19414786251056115,
+      "mean_worst_lag_pct": 9.77484457547539,
+      "mean_min_capability_faulted": {
+        "elbow": 0.25,
+        "wflex": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "lift": 16186
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 5.9
+    },
+    "elbow+wflex_combined/standard/bypass": {
+      "condition": "elbow+wflex_combined",
+      "task": "standard",
+      "mode": "bypass",
+      "faulted": [
+        "elbow",
+        "wflex"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 15.75000000000099,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.029220513787468,
+      "mean_worst_lag_pct": 80.6392585036968,
+      "mean_min_capability_faulted": {
+        "elbow": 0.25,
+        "wflex": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "lift": 11642
+      },
+      "mean_regrasps": 0.1,
+      "mean_timeouts": 5.8
+    },
+    "elbow+wflex_combined/wide/adaptive": {
+      "condition": "elbow+wflex_combined",
+      "task": "wide",
+      "mode": "adaptive",
+      "faulted": [
+        "elbow",
+        "wflex"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 9.051000000000094,
+      "mean_intervention_pct": 73.3802567050796,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.144006372333356,
+      "mean_worst_lag_pct": 2.678718322564256,
+      "mean_min_capability_faulted": {
+        "elbow": 0.25,
+        "wflex": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "lift": 4
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.9
+    },
+    "elbow+wflex_combined/wide/bypass": {
+      "condition": "elbow+wflex_combined",
+      "task": "wide",
+      "mode": "bypass",
+      "faulted": [
+        "elbow",
+        "wflex"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 8.795500000000054,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.9530867298656283,
+      "mean_worst_lag_pct": 64.54873244877903,
+      "mean_min_capability_faulted": {
+        "elbow": 0.25,
+        "wflex": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "lift": 1
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.9
+    },
+    "elbow_force/round_trip/adaptive": {
+      "condition": "elbow_force",
+      "task": "round_trip",
+      "mode": "adaptive",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 0.9,
+      "mean_duration_s": 17.818500000001393,
+      "mean_intervention_pct": 54.279431040565974,
+      "aborted_episodes": 1,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 1
+      },
+      "mean_worst_track_rad": 0.16212872985926202,
+      "mean_worst_lag_pct": 11.38399171168305,
+      "mean_min_capability_faulted": {
+        "elbow": 0.398
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "lift": 11036
+      },
+      "mean_regrasps": 0.6,
+      "mean_timeouts": 3.6
+    },
+    "elbow_force/round_trip/bypass": {
+      "condition": "elbow_force",
+      "task": "round_trip",
+      "mode": "bypass",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 14.633500000000875,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.9194631262364341,
+      "mean_worst_lag_pct": 40.40267768701341,
+      "mean_min_capability_faulted": {
+        "elbow": 0.398
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "lift": 1221,
+        "wflex": 86
+      },
+      "mean_regrasps": 0.4,
+      "mean_timeouts": 1.9
+    },
+    "elbow_force/standard/adaptive": {
+      "condition": "elbow_force",
+      "task": "standard",
+      "mode": "adaptive",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 12.383000000000614,
+      "mean_intervention_pct": 85.75412215169445,
+      "aborted_episodes": 4,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 4
+      },
+      "mean_worst_track_rad": 0.13968277228206438,
+      "mean_worst_lag_pct": 2.8892729472285748,
+      "mean_min_capability_faulted": {
+        "elbow": 0.3981
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "lift": 15320,
+        "wflex": 19
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 4.4
+    },
+    "elbow_force/standard/bypass": {
+      "condition": "elbow_force",
+      "task": "standard",
+      "mode": "bypass",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 12.908000000000698,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.9582618133366211,
+      "mean_worst_lag_pct": 70.06668857104984,
+      "mean_min_capability_faulted": {
+        "elbow": 0.3981
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "lift": 9903,
+        "wflex": 89
+      },
+      "mean_regrasps": 0.2,
+      "mean_timeouts": 4.0
+    },
+    "elbow_force/wide/adaptive": {
+      "condition": "elbow_force",
+      "task": "wide",
+      "mode": "adaptive",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 5.70149999999989,
+      "mean_intervention_pct": 53.398831937688215,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.13971990016778366,
+      "mean_worst_lag_pct": 2.209634423318172,
+      "mean_min_capability_faulted": {
+        "elbow": 0.398
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "lift": 3,
+        "wflex": 2
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "elbow_force/wide/bypass": {
+      "condition": "elbow_force",
+      "task": "wide",
+      "mode": "bypass",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 6.14249999999988,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.873904087575945,
+      "mean_worst_lag_pct": 36.960418171942926,
+      "mean_min_capability_faulted": {
+        "elbow": 0.398
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "lift": 922,
+        "wflex": 11
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.4
+    },
+    "elbow_force_midrun/round_trip/adaptive": {
+      "condition": "elbow_force_midrun",
+      "task": "round_trip",
+      "mode": "adaptive",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 10.741500000000359,
+      "mean_intervention_pct": 48.582538186818184,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.31508050183018893,
+      "mean_worst_lag_pct": 5.589673941550113,
+      "mean_min_capability_faulted": {
+        "elbow": 0.398
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.02499999999994662,
+      "false_alarm_steps_by_joint": {
+        "lift": 3,
+        "wflex": 7
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "elbow_force_midrun/round_trip/bypass": {
+      "condition": "elbow_force_midrun",
+      "task": "round_trip",
+      "mode": "bypass",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 10.69600000000035,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.9297470271708418,
+      "mean_worst_lag_pct": 35.38811241736531,
+      "mean_min_capability_faulted": {
+        "elbow": 0.398
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.02499999999994662,
+      "false_alarm_steps_by_joint": {
+        "lift": 3,
+        "wflex": 174
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.1
+    },
+    "elbow_force_midrun/standard/adaptive": {
+      "condition": "elbow_force_midrun",
+      "task": "standard",
+      "mode": "adaptive",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 7.437499999999945,
+      "mean_intervention_pct": 30.55764653403195,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.29022774446644783,
+      "mean_worst_lag_pct": 7.372855858731232,
+      "mean_min_capability_faulted": {
+        "elbow": 0.3986
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.9524999999999268,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 2.3
+    },
+    "elbow_force_midrun/standard/bypass": {
+      "condition": "elbow_force_midrun",
+      "task": "standard",
+      "mode": "bypass",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 7.930999999999992,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.9619154990878587,
+      "mean_worst_lag_pct": 24.032948356781286,
+      "mean_min_capability_faulted": {
+        "elbow": 0.3982
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 1.3024999999999198,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 2.5
+    },
+    "elbow_force_midrun/wide/adaptive": {
+      "condition": "elbow_force_midrun",
+      "task": "wide",
+      "mode": "adaptive",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 4.9104999999999075,
+      "mean_intervention_pct": 39.289602689011545,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.3097970477231763,
+      "mean_worst_lag_pct": 10.837325135295492,
+      "mean_min_capability_faulted": {
+        "elbow": 0.39880000000000004
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.0774999999999455,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "elbow_force_midrun/wide/bypass": {
+      "condition": "elbow_force_midrun",
+      "task": "wide",
+      "mode": "bypass",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 4.920999999999906,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.8752865729819239,
+      "mean_worst_lag_pct": 30.180110110853917,
+      "mean_min_capability_faulted": {
+        "elbow": 0.3985
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.0774999999999455,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "elbow_fricdamp/round_trip/adaptive": {
+      "condition": "elbow_fricdamp",
+      "task": "round_trip",
+      "mode": "adaptive",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 11.763500000000516,
+      "mean_intervention_pct": 57.57217938628675,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.13893631562937303,
+      "mean_worst_lag_pct": 2.2995078186497713,
+      "mean_min_capability_faulted": {
+        "elbow": 0.2502
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "lift": 1,
+        "wflex": 4
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "elbow_fricdamp/round_trip/bypass": {
+      "condition": "elbow_fricdamp",
+      "task": "round_trip",
+      "mode": "bypass",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 10.577000000000332,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.9397935596271869,
+      "mean_worst_lag_pct": 42.46593103136572,
+      "mean_min_capability_faulted": {
+        "elbow": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "lift": 3,
+        "wflex": 5
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "elbow_fricdamp/standard/adaptive": {
+      "condition": "elbow_fricdamp",
+      "task": "standard",
+      "mode": "adaptive",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 12.596500000000649,
+      "mean_intervention_pct": 42.26075057065914,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.9014477186242003,
+      "mean_worst_lag_pct": 49.59332688156111,
+      "mean_min_capability_faulted": {
+        "elbow": 0.27640000000000003
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "lift": 123,
+        "wflex": 2
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 4.0
+    },
+    "elbow_fricdamp/standard/bypass": {
+      "condition": "elbow_fricdamp",
+      "task": "standard",
+      "mode": "bypass",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 12.089000000000567,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.9926771489418998,
+      "mean_worst_lag_pct": 79.020152820244,
+      "mean_min_capability_faulted": {
+        "elbow": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "lift": 153,
+        "wflex": 3
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 4.0
+    },
+    "elbow_fricdamp/wide/adaptive": {
+      "condition": "elbow_fricdamp",
+      "task": "wide",
+      "mode": "adaptive",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 5.809999999999888,
+      "mean_intervention_pct": 55.921353536351454,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.13892409455414553,
+      "mean_worst_lag_pct": 1.2159253892573116,
+      "mean_min_capability_faulted": {
+        "elbow": 0.2615
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "lift": 21,
+        "wflex": 1
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "elbow_fricdamp/wide/bypass": {
+      "condition": "elbow_fricdamp",
+      "task": "wide",
+      "mode": "bypass",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 5.3724999999998975,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.8905529408386961,
+      "mean_worst_lag_pct": 42.807334917452145,
+      "mean_min_capability_faulted": {
+        "elbow": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "lift": 10
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "elbow_severe/round_trip/adaptive": {
+      "condition": "elbow_severe",
+      "task": "round_trip",
+      "mode": "adaptive",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 0.6,
+      "mean_duration_s": 43.01849999999538,
+      "mean_intervention_pct": 68.57402961988885,
+      "aborted_episodes": 2,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 2
+      },
+      "mean_worst_track_rad": 0.174921836215607,
+      "mean_worst_lag_pct": 16.447495786078285,
+      "mean_min_capability_faulted": {
+        "elbow": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "lift": 742,
+        "wflex": 40,
+        "wroll": 4534,
+        "grip": 20155
+      },
+      "mean_regrasps": 1.6,
+      "mean_timeouts": 16.7
+    },
+    "elbow_severe/round_trip/bypass": {
+      "condition": "elbow_severe",
+      "task": "round_trip",
+      "mode": "bypass",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 17.13950000000059,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.840158088631737,
+      "mean_worst_lag_pct": 56.41880534639161,
+      "mean_min_capability_faulted": {
+        "elbow": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "lift": 407,
+        "wflex": 29
+      },
+      "mean_regrasps": 0.3,
+      "mean_timeouts": 1.2
+    },
+    "elbow_severe/standard/adaptive": {
+      "condition": "elbow_severe",
+      "task": "standard",
+      "mode": "adaptive",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 15.596000000001018,
+      "mean_intervention_pct": 90.29792352145103,
+      "aborted_episodes": 10,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 10
+      },
+      "mean_worst_track_rad": 0.1400653831600427,
+      "mean_worst_lag_pct": 31.471462962292527,
+      "mean_min_capability_faulted": {
+        "elbow": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "lift": 20074
+      },
+      "mean_regrasps": 0.1,
+      "mean_timeouts": 6.0
+    },
+    "elbow_severe/standard/bypass": {
+      "condition": "elbow_severe",
+      "task": "standard",
+      "mode": "bypass",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 16.723000000000766,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.2295699745806834,
+      "mean_worst_lag_pct": 73.84899492111538,
+      "mean_min_capability_faulted": {
+        "elbow": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "lift": 14286,
+        "wflex": 222
+      },
+      "mean_regrasps": 0.6,
+      "mean_timeouts": 5.3
+    },
+    "elbow_severe/wide/adaptive": {
+      "condition": "elbow_severe",
+      "task": "wide",
+      "mode": "adaptive",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 0.8,
+      "mean_duration_s": 14.997500000001438,
+      "mean_intervention_pct": 76.70570156256989,
+      "aborted_episodes": 1,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 1
+      },
+      "mean_worst_track_rad": 0.1459137708594583,
+      "mean_worst_lag_pct": 9.117121799762433,
+      "mean_min_capability_faulted": {
+        "elbow": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "lift": 3607,
+        "wflex": 8623
+      },
+      "mean_regrasps": 0.3,
+      "mean_timeouts": 5.0
+    },
+    "elbow_severe/wide/bypass": {
+      "condition": "elbow_severe",
+      "task": "wide",
+      "mode": "bypass",
+      "faulted": [
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 8.732500000000048,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.8999167858704412,
+      "mean_worst_lag_pct": 61.25680198492288,
+      "mean_min_capability_faulted": {
+        "elbow": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "lift": 101,
+        "wflex": 5
+      },
+      "mean_regrasps": 0.1,
+      "mean_timeouts": 0.8
+    },
+    "global_wear/round_trip/adaptive": {
+      "condition": "global_wear",
+      "task": "round_trip",
+      "mode": "adaptive",
+      "faulted": [
+        "pan",
+        "lift",
+        "elbow",
+        "wflex",
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 15.872500000001006,
+      "mean_intervention_pct": 71.72373317901672,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.16327576680195294,
+      "mean_worst_lag_pct": 6.666074248403217,
+      "mean_min_capability_faulted": {
+        "pan": 0.3573,
+        "lift": 0.37750000000000006,
+        "elbow": 0.3195,
+        "wflex": 0.33890000000000003,
+        "wroll": 0.35029999999999994
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.1
+    },
+    "global_wear/round_trip/bypass": {
+      "condition": "global_wear",
+      "task": "round_trip",
+      "mode": "bypass",
+      "faulted": [
+        "pan",
+        "lift",
+        "elbow",
+        "wflex",
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 11.690000000000506,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.4554719180699243,
+      "mean_worst_lag_pct": 38.86664044890875,
+      "mean_min_capability_faulted": {
+        "pan": 0.6231,
+        "lift": 0.3088,
+        "elbow": 0.2786,
+        "wflex": 0.34130000000000005,
+        "wroll": 0.34900000000000003
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "global_wear/standard/adaptive": {
+      "condition": "global_wear",
+      "task": "standard",
+      "mode": "adaptive",
+      "faulted": [
+        "pan",
+        "lift",
+        "elbow",
+        "wflex",
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 11.609500000000493,
+      "mean_intervention_pct": 50.422046194676,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.17228089769626156,
+      "mean_worst_lag_pct": 4.512563901738901,
+      "mean_min_capability_faulted": {
+        "pan": 0.46719999999999995,
+        "lift": 0.31910000000000005,
+        "elbow": 0.2998,
+        "wflex": 0.34559999999999996,
+        "wroll": 0.3507
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 3.0
+    },
+    "global_wear/standard/bypass": {
+      "condition": "global_wear",
+      "task": "standard",
+      "mode": "bypass",
+      "faulted": [
+        "pan",
+        "lift",
+        "elbow",
+        "wflex",
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 10.199000000000272,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.0039604800031419,
+      "mean_worst_lag_pct": 31.801556327682704,
+      "mean_min_capability_faulted": {
+        "pan": 0.5075000000000001,
+        "lift": 0.25739999999999996,
+        "elbow": 0.28979999999999995,
+        "wflex": 0.3416,
+        "wroll": 0.35009999999999997
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 3.0
+    },
+    "global_wear/wide/adaptive": {
+      "condition": "global_wear",
+      "task": "wide",
+      "mode": "adaptive",
+      "faulted": [
+        "pan",
+        "lift",
+        "elbow",
+        "wflex",
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 8.130499999999964,
+      "mean_intervention_pct": 71.15182224150251,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.17935360652545385,
+      "mean_worst_lag_pct": 7.023462477660187,
+      "mean_min_capability_faulted": {
+        "pan": 0.37770000000000004,
+        "lift": 0.41899999999999993,
+        "elbow": 0.3386,
+        "wflex": 0.34559999999999996,
+        "wroll": 0.35009999999999997
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.1,
+      "mean_timeouts": 0.0
+    },
+    "global_wear/wide/bypass": {
+      "condition": "global_wear",
+      "task": "wide",
+      "mode": "bypass",
+      "faulted": [
+        "pan",
+        "lift",
+        "elbow",
+        "wflex",
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 5.802999999999888,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.1242748172429482,
+      "mean_worst_lag_pct": 38.27923264004658,
+      "mean_min_capability_faulted": {
+        "pan": 0.6518,
+        "lift": 0.3948,
+        "elbow": 0.30450000000000005,
+        "wflex": 0.34140000000000004,
+        "wroll": 0.3494
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "grip_force/round_trip/adaptive": {
+      "condition": "grip_force",
+      "task": "round_trip",
+      "mode": "adaptive",
+      "faulted": [
+        "grip"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 18.452000000000517,
+      "mean_intervention_pct": 75.584804989834,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.24409291358617483,
+      "mean_worst_lag_pct": 3.446233653965914,
+      "mean_min_capability_faulted": {
+        "grip": 0.39860000000000007
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.8374999999999931,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 4.0,
+      "mean_timeouts": 0.1
+    },
+    "grip_force/round_trip/bypass": {
+      "condition": "grip_force",
+      "task": "round_trip",
+      "mode": "bypass",
+      "faulted": [
+        "grip"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 18.97000000000041,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.3141466706727567,
+      "mean_worst_lag_pct": 52.0414595134222,
+      "mean_min_capability_faulted": {
+        "grip": 0.398
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.8374999999999931,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 4.0,
+      "mean_timeouts": 0.4
+    },
+    "grip_force/standard/adaptive": {
+      "condition": "grip_force",
+      "task": "standard",
+      "mode": "adaptive",
+      "faulted": [
+        "grip"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 12.519500000000637,
+      "mean_intervention_pct": 49.67832932876526,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.2440920114922959,
+      "mean_worst_lag_pct": 3.1624099213231607,
+      "mean_min_capability_faulted": {
+        "grip": 0.3987
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.9599999999999905,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 2.0,
+      "mean_timeouts": 2.5
+    },
+    "grip_force/standard/bypass": {
+      "condition": "grip_force",
+      "task": "standard",
+      "mode": "bypass",
+      "faulted": [
+        "grip"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 12.523000000000634,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.2835553858865967,
+      "mean_worst_lag_pct": 39.36860364833497,
+      "mean_min_capability_faulted": {
+        "grip": 0.3983
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.9599999999999905,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 2.0,
+      "mean_timeouts": 2.5
+    },
+    "grip_force/wide/adaptive": {
+      "condition": "grip_force",
+      "task": "wide",
+      "mode": "adaptive",
+      "faulted": [
+        "grip"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 9.478000000000161,
+      "mean_intervention_pct": 72.99619021476454,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.24409379623816463,
+      "mean_worst_lag_pct": 4.1769550998861655,
+      "mean_min_capability_faulted": {
+        "grip": 0.39870000000000005
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.9424999999999909,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 2.0,
+      "mean_timeouts": 0.0
+    },
+    "grip_force/wide/bypass": {
+      "condition": "grip_force",
+      "task": "wide",
+      "mode": "bypass",
+      "faulted": [
+        "grip"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 9.380000000000143,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.283555610818743,
+      "mean_worst_lag_pct": 52.09951189355276,
+      "mean_min_capability_faulted": {
+        "grip": 0.3986
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.9424999999999909,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 2.0,
+      "mean_timeouts": 0.0
+    },
+    "grip_fricdamp/round_trip/adaptive": {
+      "condition": "grip_fricdamp",
+      "task": "round_trip",
+      "mode": "adaptive",
+      "faulted": [
+        "grip"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 18.483500000000504,
+      "mean_intervention_pct": 71.67472692834579,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.24316241526125673,
+      "mean_worst_lag_pct": 5.10401631760355,
+      "mean_min_capability_faulted": {
+        "grip": 0.3266
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.8374999999999931,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 4.0,
+      "mean_timeouts": 0.0
+    },
+    "grip_fricdamp/round_trip/bypass": {
+      "condition": "grip_fricdamp",
+      "task": "round_trip",
+      "mode": "bypass",
+      "faulted": [
+        "grip"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 19.666500000000273,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.3013451998029637,
+      "mean_worst_lag_pct": 54.662822247111215,
+      "mean_min_capability_faulted": {
+        "grip": 0.326
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.8374999999999931,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 4.0,
+      "mean_timeouts": 0.8
+    },
+    "grip_fricdamp/standard/adaptive": {
+      "condition": "grip_fricdamp",
+      "task": "standard",
+      "mode": "adaptive",
+      "faulted": [
+        "grip"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 12.768000000000674,
+      "mean_intervention_pct": 67.09971862024437,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.24316030813289383,
+      "mean_worst_lag_pct": 4.893847920815935,
+      "mean_min_capability_faulted": {
+        "grip": 0.3267
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.9599999999999905,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 2.0,
+      "mean_timeouts": 2.6
+    },
+    "grip_fricdamp/standard/bypass": {
+      "condition": "grip_fricdamp",
+      "task": "standard",
+      "mode": "bypass",
+      "faulted": [
+        "grip"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 11.620000000000497,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.2972912460890031,
+      "mean_worst_lag_pct": 44.44272187672526,
+      "mean_min_capability_faulted": {
+        "grip": 0.326
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.9599999999999905,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 2.0,
+      "mean_timeouts": 2.2
+    },
+    "grip_fricdamp/wide/adaptive": {
+      "condition": "grip_fricdamp",
+      "task": "wide",
+      "mode": "adaptive",
+      "faulted": [
+        "grip"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 9.457000000000157,
+      "mean_intervention_pct": 74.31956108028274,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.2431610150794609,
+      "mean_worst_lag_pct": 5.29126860911993,
+      "mean_min_capability_faulted": {
+        "grip": 0.3267
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.9424999999999909,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 2.0,
+      "mean_timeouts": 0.0
+    },
+    "grip_fricdamp/wide/bypass": {
+      "condition": "grip_fricdamp",
+      "task": "wide",
+      "mode": "bypass",
+      "faulted": [
+        "grip"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 10.594500000000311,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.2972900050768632,
+      "mean_worst_lag_pct": 51.43223244259231,
+      "mean_min_capability_faulted": {
+        "grip": 0.326
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.9424999999999909,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 2.0,
+      "mean_timeouts": 0.7
+    },
+    "grip_severe/round_trip/adaptive": {
+      "condition": "grip_severe",
+      "task": "round_trip",
+      "mode": "adaptive",
+      "faulted": [
+        "grip"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 18.609500000000487,
+      "mean_intervention_pct": 66.71407292172225,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.2448021310309972,
+      "mean_worst_lag_pct": 7.207082657012009,
+      "mean_min_capability_faulted": {
+        "grip": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.8374999999999931,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 4.0,
+      "mean_timeouts": 0.0
+    },
+    "grip_severe/round_trip/bypass": {
+      "condition": "grip_severe",
+      "task": "round_trip",
+      "mode": "bypass",
+      "faulted": [
+        "grip"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 18.0180000000006,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.5024343948158119,
+      "mean_worst_lag_pct": 69.09473006437557,
+      "mean_min_capability_faulted": {
+        "grip": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.8374999999999931,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 4.0,
+      "mean_timeouts": 0.0
+    },
+    "grip_severe/standard/adaptive": {
+      "condition": "grip_severe",
+      "task": "standard",
+      "mode": "adaptive",
+      "faulted": [
+        "grip"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 12.764500000000675,
+      "mean_intervention_pct": 72.79278208334985,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.21791222286910336,
+      "mean_worst_lag_pct": 5.481505858712431,
+      "mean_min_capability_faulted": {
+        "grip": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.9599999999999905,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 2.0,
+      "mean_timeouts": 2.6
+    },
+    "grip_severe/standard/bypass": {
+      "condition": "grip_severe",
+      "task": "standard",
+      "mode": "bypass",
+      "faulted": [
+        "grip"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 12.509000000000633,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.5170918525377757,
+      "mean_worst_lag_pct": 72.44759359238707,
+      "mean_min_capability_faulted": {
+        "grip": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.9599999999999905,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 2.0,
+      "mean_timeouts": 2.5
+    },
+    "grip_severe/wide/adaptive": {
+      "condition": "grip_severe",
+      "task": "wide",
+      "mode": "adaptive",
+      "faulted": [
+        "grip"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 9.401000000000149,
+      "mean_intervention_pct": 71.84190518624578,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.19102114896572675,
+      "mean_worst_lag_pct": 4.582346042271022,
+      "mean_min_capability_faulted": {
+        "grip": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.9424999999999909,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 2.0,
+      "mean_timeouts": 0.0
+    },
+    "grip_severe/wide/bypass": {
+      "condition": "grip_severe",
+      "task": "wide",
+      "mode": "bypass",
+      "faulted": [
+        "grip"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 9.450000000000156,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.5024365192778593,
+      "mean_worst_lag_pct": 68.7420857459388,
+      "mean_min_capability_faulted": {
+        "grip": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.9424999999999909,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 2.0,
+      "mean_timeouts": 0.0
+    },
+    "lift+elbow_force/round_trip/adaptive": {
+      "condition": "lift+elbow_force",
+      "task": "round_trip",
+      "mode": "adaptive",
+      "faulted": [
+        "lift",
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 11.59200000000049,
+      "mean_intervention_pct": 50.27043147609116,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.14115176452660405,
+      "mean_worst_lag_pct": 3.5624473718500114,
+      "mean_min_capability_faulted": {
+        "lift": 0.4896000000000001,
+        "elbow": 0.49800000000000005
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "wflex": 38
+      },
+      "mean_regrasps": 0.1,
+      "mean_timeouts": 0.0
+    },
+    "lift+elbow_force/round_trip/bypass": {
+      "condition": "lift+elbow_force",
+      "task": "round_trip",
+      "mode": "bypass",
+      "faulted": [
+        "lift",
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 10.209500000000276,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.8083594720441472,
+      "mean_worst_lag_pct": 35.82190545568231,
+      "mean_min_capability_faulted": {
+        "lift": 0.49779999999999996,
+        "elbow": 0.49800000000000005
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "wflex": 7
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "lift+elbow_force/standard/adaptive": {
+      "condition": "lift+elbow_force",
+      "task": "standard",
+      "mode": "adaptive",
+      "faulted": [
+        "lift",
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 0.8,
+      "mean_duration_s": 11.326000000000452,
+      "mean_intervention_pct": 45.00768047410628,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.13958054680592993,
+      "mean_worst_lag_pct": 0.8615184610753988,
+      "mean_min_capability_faulted": {
+        "lift": 0.4971000000000001,
+        "elbow": 0.4981
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "wflex": 11
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 3.8
+    },
+    "lift+elbow_force/standard/bypass": {
+      "condition": "lift+elbow_force",
+      "task": "standard",
+      "mode": "bypass",
+      "faulted": [
+        "lift",
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 9.61450000000018,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.0226628677334364,
+      "mean_worst_lag_pct": 24.70729777038168,
+      "mean_min_capability_faulted": {
+        "lift": 0.4971,
+        "elbow": 0.49800000000000005
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 3.0
+    },
+    "lift+elbow_force/wide/adaptive": {
+      "condition": "lift+elbow_force",
+      "task": "wide",
+      "mode": "adaptive",
+      "faulted": [
+        "lift",
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 5.911499999999886,
+      "mean_intervention_pct": 45.67783048396417,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.13960623496012578,
+      "mean_worst_lag_pct": 1.27225810836345,
+      "mean_min_capability_faulted": {
+        "lift": 0.4939,
+        "elbow": 0.4981
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "wflex": 41
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.2
+    },
+    "lift+elbow_force/wide/bypass": {
+      "condition": "lift+elbow_force",
+      "task": "wide",
+      "mode": "bypass",
+      "faulted": [
+        "lift",
+        "elbow"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 5.204499999999901,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.8967417950927091,
+      "mean_worst_lag_pct": 34.27497892500922,
+      "mean_min_capability_faulted": {
+        "lift": 0.49829999999999997,
+        "elbow": 0.49800000000000005
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "wflex": 40
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "lift_force/round_trip/adaptive": {
+      "condition": "lift_force",
+      "task": "round_trip",
+      "mode": "adaptive",
+      "faulted": [
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 9.947000000000234,
+      "mean_intervention_pct": 33.32357776431479,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.18747567677196889,
+      "mean_worst_lag_pct": 4.996770601111608,
+      "mean_min_capability_faulted": {
+        "lift": 0.398
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "lift_force/round_trip/bypass": {
+      "condition": "lift_force",
+      "task": "round_trip",
+      "mode": "bypass",
+      "faulted": [
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 10.083500000000253,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.860403541383812,
+      "mean_worst_lag_pct": 27.021020940330175,
+      "mean_min_capability_faulted": {
+        "lift": 0.39790000000000003
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "lift_force/standard/adaptive": {
+      "condition": "lift_force",
+      "task": "standard",
+      "mode": "adaptive",
+      "faulted": [
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 9.54800000000017,
+      "mean_intervention_pct": 26.357278523680414,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.13893418911035438,
+      "mean_worst_lag_pct": 0.4713102115942084,
+      "mean_min_capability_faulted": {
+        "lift": 0.39780000000000004
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 3.0
+    },
+    "lift_force/standard/bypass": {
+      "condition": "lift_force",
+      "task": "standard",
+      "mode": "bypass",
+      "faulted": [
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 9.383500000000147,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.8566485815649099,
+      "mean_worst_lag_pct": 21.84636781288567,
+      "mean_min_capability_faulted": {
+        "lift": 0.39780000000000004
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 3.0
+    },
+    "lift_force/wide/adaptive": {
+      "condition": "lift_force",
+      "task": "wide",
+      "mode": "adaptive",
+      "faulted": [
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 5.396999999999897,
+      "mean_intervention_pct": 34.72648871544893,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.14375129407657633,
+      "mean_worst_lag_pct": 4.890528963039783,
+      "mean_min_capability_faulted": {
+        "lift": 0.39790000000000003
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.1,
+      "mean_timeouts": 0.0
+    },
+    "lift_force/wide/bypass": {
+      "condition": "lift_force",
+      "task": "wide",
+      "mode": "bypass",
+      "faulted": [
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 5.358499999999898,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.8948833300823213,
+      "mean_worst_lag_pct": 28.067553739894823,
+      "mean_min_capability_faulted": {
+        "lift": 0.39790000000000003
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.1,
+      "mean_timeouts": 0.0
+    },
+    "lift_force+wroll_fricdamp/round_trip/adaptive": {
+      "condition": "lift_force+wroll_fricdamp",
+      "task": "round_trip",
+      "mode": "adaptive",
+      "faulted": [
+        "lift",
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 10.566500000000332,
+      "mean_intervention_pct": 49.1957654918677,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.1773515872903187,
+      "mean_worst_lag_pct": 4.547861857726697,
+      "mean_min_capability_faulted": {
+        "lift": 0.39790000000000003,
+        "wroll": 0.3271
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.020000000000000018,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "lift_force+wroll_fricdamp/round_trip/bypass": {
+      "condition": "lift_force+wroll_fricdamp",
+      "task": "round_trip",
+      "mode": "bypass",
+      "faulted": [
+        "lift",
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 10.195500000000273,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.4805533739495667,
+      "mean_worst_lag_pct": 30.988268644829173,
+      "mean_min_capability_faulted": {
+        "lift": 0.3982,
+        "wroll": 0.326
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.020000000000000018,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "lift_force+wroll_fricdamp/standard/adaptive": {
+      "condition": "lift_force+wroll_fricdamp",
+      "task": "standard",
+      "mode": "adaptive",
+      "faulted": [
+        "lift",
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 9.425500000000152,
+      "mean_intervention_pct": 32.26918534324525,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.1389338758005645,
+      "mean_worst_lag_pct": 1.2732931957298228,
+      "mean_min_capability_faulted": {
+        "lift": 0.39780000000000004,
+        "wroll": 0.3271
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.020000000000000018,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 3.0
+    },
+    "lift_force+wroll_fricdamp/standard/bypass": {
+      "condition": "lift_force+wroll_fricdamp",
+      "task": "standard",
+      "mode": "bypass",
+      "faulted": [
+        "lift",
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 9.366000000000142,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.8566484974370392,
+      "mean_worst_lag_pct": 21.89322914321013,
+      "mean_min_capability_faulted": {
+        "lift": 0.39780000000000004,
+        "wroll": 0.3244
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.020000000000000018,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 3.0
+    },
+    "lift_force+wroll_fricdamp/wide/adaptive": {
+      "condition": "lift_force+wroll_fricdamp",
+      "task": "wide",
+      "mode": "adaptive",
+      "faulted": [
+        "lift",
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 5.249999999999899,
+      "mean_intervention_pct": 47.65622173138776,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.14181526611153022,
+      "mean_worst_lag_pct": 4.927299208619467,
+      "mean_min_capability_faulted": {
+        "lift": 0.3984,
+        "wroll": 0.3271
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.020000000000000018,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "lift_force+wroll_fricdamp/wide/bypass": {
+      "condition": "lift_force+wroll_fricdamp",
+      "task": "wide",
+      "mode": "bypass",
+      "faulted": [
+        "lift",
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 5.375999999999896,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.0881841576653453,
+      "mean_worst_lag_pct": 31.935892361616787,
+      "mean_min_capability_faulted": {
+        "lift": 0.3981,
+        "wroll": 0.3261
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.020000000000000018,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.1,
+      "mean_timeouts": 0.0
+    },
+    "lift_fricdamp/round_trip/adaptive": {
+      "condition": "lift_fricdamp",
+      "task": "round_trip",
+      "mode": "adaptive",
+      "faulted": [
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 11.007500000000398,
+      "mean_intervention_pct": 43.27661809970581,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.13808628784182925,
+      "mean_worst_lag_pct": 0.9721382082537586,
+      "mean_min_capability_faulted": {
+        "lift": 0.269
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "lift_fricdamp/round_trip/bypass": {
+      "condition": "lift_fricdamp",
+      "task": "round_trip",
+      "mode": "bypass",
+      "faulted": [
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 10.328500000000293,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.9658887645786848,
+      "mean_worst_lag_pct": 24.61331865667457,
+      "mean_min_capability_faulted": {
+        "lift": 0.2509
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "elbow": 12
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "lift_fricdamp/standard/adaptive": {
+      "condition": "lift_fricdamp",
+      "task": "standard",
+      "mode": "adaptive",
+      "faulted": [
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 9.964500000000236,
+      "mean_intervention_pct": 29.53385695025969,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.13807755625848217,
+      "mean_worst_lag_pct": 0.7528044333913895,
+      "mean_min_capability_faulted": {
+        "lift": 0.263
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "elbow": 7
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 3.0
+    },
+    "lift_fricdamp/standard/bypass": {
+      "condition": "lift_fricdamp",
+      "task": "standard",
+      "mode": "bypass",
+      "faulted": [
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 9.450000000000156,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.84737018582035,
+      "mean_worst_lag_pct": 20.841225654493584,
+      "mean_min_capability_faulted": {
+        "lift": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 3.0
+    },
+    "lift_fricdamp/wide/adaptive": {
+      "condition": "lift_fricdamp",
+      "task": "wide",
+      "mode": "adaptive",
+      "faulted": [
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 5.5334999999998935,
+      "mean_intervention_pct": 39.8723329043905,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.13824858391885803,
+      "mean_worst_lag_pct": 1.2682205806518299,
+      "mean_min_capability_faulted": {
+        "lift": 0.27579999999999993
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "elbow": 9
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "lift_fricdamp/wide/bypass": {
+      "condition": "lift_fricdamp",
+      "task": "wide",
+      "mode": "bypass",
+      "faulted": [
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 5.186999999999901,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.8936363923620416,
+      "mean_worst_lag_pct": 25.330943021698275,
+      "mean_min_capability_faulted": {
+        "lift": 0.25129999999999997
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "elbow": 8
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "lift_severe/round_trip/adaptive": {
+      "condition": "lift_severe",
+      "task": "round_trip",
+      "mode": "adaptive",
+      "faulted": [
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 0.8,
+      "mean_duration_s": 13.503000000000242,
+      "mean_intervention_pct": 56.11944471155719,
+      "aborted_episodes": 1,
+      "abort_reasons": {
+        "lost_tracking": 1,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.24257515358077852,
+      "mean_worst_lag_pct": 10.783683282649474,
+      "mean_min_capability_faulted": {
+        "lift": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "elbow": 1
+      },
+      "mean_regrasps": 0.3,
+      "mean_timeouts": 1.0
+    },
+    "lift_severe/round_trip/bypass": {
+      "condition": "lift_severe",
+      "task": "round_trip",
+      "mode": "bypass",
+      "faulted": [
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 0.8,
+      "mean_duration_s": 11.602500000000493,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.8604652873898703,
+      "mean_worst_lag_pct": 48.347681040801305,
+      "mean_min_capability_faulted": {
+        "lift": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.1,
+      "mean_timeouts": 0.0
+    },
+    "lift_severe/standard/adaptive": {
+      "condition": "lift_severe",
+      "task": "standard",
+      "mode": "adaptive",
+      "faulted": [
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 0.0,
+      "mean_duration_s": 10.902500000000384,
+      "mean_intervention_pct": 80.83593772855778,
+      "aborted_episodes": 10,
+      "abort_reasons": {
+        "lost_tracking": 10,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.17781826264982176,
+      "mean_worst_lag_pct": 71.15864660354339,
+      "mean_min_capability_faulted": {
+        "lift": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 4.0
+    },
+    "lift_severe/standard/bypass": {
+      "condition": "lift_severe",
+      "task": "standard",
+      "mode": "bypass",
+      "faulted": [
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 0.7,
+      "mean_duration_s": 10.671500000000346,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.1982303820221962,
+      "mean_worst_lag_pct": 67.54778107676778,
+      "mean_min_capability_faulted": {
+        "lift": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 4.0
+    },
+    "lift_severe/wide/adaptive": {
+      "condition": "lift_severe",
+      "task": "wide",
+      "mode": "adaptive",
+      "faulted": [
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 0.7,
+      "mean_duration_s": 8.96349999999982,
+      "mean_intervention_pct": 55.89417104557199,
+      "aborted_episodes": 1,
+      "abort_reasons": {
+        "lost_tracking": 1,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.22126802665835327,
+      "mean_worst_lag_pct": 17.46281309834948,
+      "mean_min_capability_faulted": {
+        "lift": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.3,
+      "mean_timeouts": 1.7
+    },
+    "lift_severe/wide/bypass": {
+      "condition": "lift_severe",
+      "task": "wide",
+      "mode": "bypass",
+      "faulted": [
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 0.8,
+      "mean_duration_s": 8.05000000000002,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.967573243329084,
+      "mean_worst_lag_pct": 43.86928775268144,
+      "mean_min_capability_faulted": {
+        "lift": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.5,
+      "mean_timeouts": 0.6
+    },
+    "pan+lift_fricdamp/round_trip/adaptive": {
+      "condition": "pan+lift_fricdamp",
+      "task": "round_trip",
+      "mode": "adaptive",
+      "faulted": [
+        "pan",
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 12.197500000000584,
+      "mean_intervention_pct": 49.46380779731438,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.15301033177205045,
+      "mean_worst_lag_pct": 6.393094413487606,
+      "mean_min_capability_faulted": {
+        "pan": 0.3182,
+        "lift": 0.2571
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.020000000000000018,
+      "false_alarm_steps_by_joint": {
+        "grip": 4
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "pan+lift_fricdamp/round_trip/bypass": {
+      "condition": "pan+lift_fricdamp",
+      "task": "round_trip",
+      "mode": "bypass",
+      "faulted": [
+        "pan",
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 11.494000000000474,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.4742882713357737,
+      "mean_worst_lag_pct": 35.1710807787976,
+      "mean_min_capability_faulted": {
+        "pan": 0.3214,
+        "lift": 0.2519
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.020000000000000018,
+      "false_alarm_steps_by_joint": {
+        "grip": 2
+      },
+      "mean_regrasps": 0.1,
+      "mean_timeouts": 0.0
+    },
+    "pan+lift_fricdamp/standard/adaptive": {
+      "condition": "pan+lift_fricdamp",
+      "task": "standard",
+      "mode": "adaptive",
+      "faulted": [
+        "pan",
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 10.720500000000353,
+      "mean_intervention_pct": 30.634776569658367,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.13841659756781208,
+      "mean_worst_lag_pct": 2.6113772559684905,
+      "mean_min_capability_faulted": {
+        "pan": 0.33020000000000005,
+        "lift": 0.2686
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.020000000000000018,
+      "false_alarm_steps_by_joint": {
+        "elbow": 20,
+        "grip": 1
+      },
+      "mean_regrasps": 0.2,
+      "mean_timeouts": 3.0
+    },
+    "pan+lift_fricdamp/standard/bypass": {
+      "condition": "pan+lift_fricdamp",
+      "task": "standard",
+      "mode": "bypass",
+      "faulted": [
+        "pan",
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 9.572500000000176,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.8557031911243069,
+      "mean_worst_lag_pct": 20.600554884809316,
+      "mean_min_capability_faulted": {
+        "pan": 0.3476,
+        "lift": 0.25
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.020000000000000018,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 3.0
+    },
+    "pan+lift_fricdamp/wide/adaptive": {
+      "condition": "pan+lift_fricdamp",
+      "task": "wide",
+      "mode": "adaptive",
+      "faulted": [
+        "pan",
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 0.8,
+      "mean_duration_s": 7.700000000000033,
+      "mean_intervention_pct": 45.3004151129913,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.17098726854211738,
+      "mean_worst_lag_pct": 7.401517104834551,
+      "mean_min_capability_faulted": {
+        "pan": 0.3253,
+        "lift": 0.26980000000000004
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.020000000000000018,
+      "false_alarm_steps_by_joint": {
+        "elbow": 6,
+        "grip": 2
+      },
+      "mean_regrasps": 0.6,
+      "mean_timeouts": 0.0
+    },
+    "pan+lift_fricdamp/wide/bypass": {
+      "condition": "pan+lift_fricdamp",
+      "task": "wide",
+      "mode": "bypass",
+      "faulted": [
+        "pan",
+        "lift"
+      ],
+      "episodes": 10,
+      "success_rate": 0.8,
+      "mean_duration_s": 6.9124999999999615,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.1239413643067813,
+      "mean_worst_lag_pct": 30.8204641689654,
+      "mean_min_capability_faulted": {
+        "pan": 0.3202,
+        "lift": 0.2544
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.020000000000000018,
+      "false_alarm_steps_by_joint": {
+        "elbow": 10,
+        "grip": 1
+      },
+      "mean_regrasps": 0.6,
+      "mean_timeouts": 0.0
+    },
+    "pan_force/round_trip/adaptive": {
+      "condition": "pan_force",
+      "task": "round_trip",
+      "mode": "adaptive",
+      "faulted": [
+        "pan"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 11.52550000000048,
+      "mean_intervention_pct": 39.68559188690349,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.1732499659902334,
+      "mean_worst_lag_pct": 9.560832186009856,
+      "mean_min_capability_faulted": {
+        "pan": 0.39830000000000004
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "wroll": 9
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "pan_force/round_trip/bypass": {
+      "condition": "pan_force",
+      "task": "round_trip",
+      "mode": "bypass",
+      "faulted": [
+        "pan"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 10.829000000000372,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.4647344083737608,
+      "mean_worst_lag_pct": 36.469007139277196,
+      "mean_min_capability_faulted": {
+        "pan": 0.398
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "wroll": 16
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "pan_force/standard/adaptive": {
+      "condition": "pan_force",
+      "task": "standard",
+      "mode": "adaptive",
+      "faulted": [
+        "pan"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 7.314999999999889,
+      "mean_intervention_pct": 22.809321503963606,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.14367228122099357,
+      "mean_worst_lag_pct": 6.600091502622382,
+      "mean_min_capability_faulted": {
+        "pan": 0.3985
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "wroll": 6
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 2.1
+    },
+    "pan_force/standard/bypass": {
+      "condition": "pan_force",
+      "task": "standard",
+      "mode": "bypass",
+      "faulted": [
+        "pan"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 6.9964999999998625,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.7847296406931825,
+      "mean_worst_lag_pct": 18.075760030050006,
+      "mean_min_capability_faulted": {
+        "pan": 0.3982
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 2.0
+    },
+    "pan_force/wide/adaptive": {
+      "condition": "pan_force",
+      "task": "wide",
+      "mode": "adaptive",
+      "faulted": [
+        "pan"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 5.375999999999896,
+      "mean_intervention_pct": 34.75587551879751,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.187818338353932,
+      "mean_worst_lag_pct": 10.311168471153502,
+      "mean_min_capability_faulted": {
+        "pan": 0.3983
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "wroll": 4
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "pan_force/wide/bypass": {
+      "condition": "pan_force",
+      "task": "wide",
+      "mode": "bypass",
+      "faulted": [
+        "pan"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 5.337499999999898,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.1170010391972363,
+      "mean_worst_lag_pct": 35.17682441925008,
+      "mean_min_capability_faulted": {
+        "pan": 0.3982
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "wroll": 1
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "pan_fricdamp/round_trip/adaptive": {
+      "condition": "pan_fricdamp",
+      "task": "round_trip",
+      "mode": "adaptive",
+      "faulted": [
+        "pan"
+      ],
+      "episodes": 10,
+      "success_rate": 0.9,
+      "mean_duration_s": 12.22900000000055,
+      "mean_intervention_pct": 40.96007402464343,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.16107655789602124,
+      "mean_worst_lag_pct": 5.482462721131231,
+      "mean_min_capability_faulted": {
+        "pan": 0.32420000000000004
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "grip": 3
+      },
+      "mean_regrasps": 0.4,
+      "mean_timeouts": 0.0
+    },
+    "pan_fricdamp/round_trip/bypass": {
+      "condition": "pan_fricdamp",
+      "task": "round_trip",
+      "mode": "bypass",
+      "faulted": [
+        "pan"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 11.298000000000446,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.4857307697565536,
+      "mean_worst_lag_pct": 35.947693099065305,
+      "mean_min_capability_faulted": {
+        "pan": 0.32480000000000003
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "grip": 5
+      },
+      "mean_regrasps": 0.1,
+      "mean_timeouts": 0.0
+    },
+    "pan_fricdamp/standard/adaptive": {
+      "condition": "pan_fricdamp",
+      "task": "standard",
+      "mode": "adaptive",
+      "faulted": [
+        "pan"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 10.682000000000347,
+      "mean_intervention_pct": 17.62859805454989,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.13832320867854878,
+      "mean_worst_lag_pct": 2.7822101785183446,
+      "mean_min_capability_faulted": {
+        "pan": 0.3309
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.5,
+      "mean_timeouts": 3.0
+    },
+    "pan_fricdamp/standard/bypass": {
+      "condition": "pan_fricdamp",
+      "task": "standard",
+      "mode": "bypass",
+      "faulted": [
+        "pan"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 9.534000000000168,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.7974462242214441,
+      "mean_worst_lag_pct": 11.716979519663997,
+      "mean_min_capability_faulted": {
+        "pan": 0.3261
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 3.0
+    },
+    "pan_fricdamp/wide/adaptive": {
+      "condition": "pan_fricdamp",
+      "task": "wide",
+      "mode": "adaptive",
+      "faulted": [
+        "pan"
+      ],
+      "episodes": 10,
+      "success_rate": 0.9,
+      "mean_duration_s": 6.41199999999993,
+      "mean_intervention_pct": 37.9713586493482,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.17303929488682931,
+      "mean_worst_lag_pct": 7.860559320656824,
+      "mean_min_capability_faulted": {
+        "pan": 0.32530000000000003
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "grip": 1
+      },
+      "mean_regrasps": 0.4,
+      "mean_timeouts": 0.0
+    },
+    "pan_fricdamp/wide/bypass": {
+      "condition": "pan_fricdamp",
+      "task": "wide",
+      "mode": "bypass",
+      "faulted": [
+        "pan"
+      ],
+      "episodes": 10,
+      "success_rate": 0.8,
+      "mean_duration_s": 6.243999999999946,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.0630248013751227,
+      "mean_worst_lag_pct": 32.94816388746983,
+      "mean_min_capability_faulted": {
+        "pan": 0.3221
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.4,
+      "mean_timeouts": 0.0
+    },
+    "wflex_force/round_trip/adaptive": {
+      "condition": "wflex_force",
+      "task": "round_trip",
+      "mode": "adaptive",
+      "faulted": [
+        "wflex"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 10.95500000000039,
+      "mean_intervention_pct": 43.163904904381,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.1392601186570271,
+      "mean_worst_lag_pct": 4.167169659663589,
+      "mean_min_capability_faulted": {
+        "wflex": 0.3982
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "elbow": 1
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "wflex_force/round_trip/bypass": {
+      "condition": "wflex_force",
+      "task": "round_trip",
+      "mode": "bypass",
+      "faulted": [
+        "wflex"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 10.332000000000294,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.6747777717702073,
+      "mean_worst_lag_pct": 30.21302886746431,
+      "mean_min_capability_faulted": {
+        "wflex": 0.3981
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "elbow": 2
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "wflex_force/standard/adaptive": {
+      "condition": "wflex_force",
+      "task": "standard",
+      "mode": "adaptive",
+      "faulted": [
+        "wflex"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 9.49200000000016,
+      "mean_intervention_pct": 20.97950751937452,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.22190687655119623,
+      "mean_worst_lag_pct": 5.978273696709172,
+      "mean_min_capability_faulted": {
+        "wflex": 0.39840000000000003
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 3.0
+    },
+    "wflex_force/standard/bypass": {
+      "condition": "wflex_force",
+      "task": "standard",
+      "mode": "bypass",
+      "faulted": [
+        "wflex"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 8.008,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.6499875834650692,
+      "mean_worst_lag_pct": 20.509318188339563,
+      "mean_min_capability_faulted": {
+        "wflex": 0.3985
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "elbow": 1
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 2.5
+    },
+    "wflex_force/wide/adaptive": {
+      "condition": "wflex_force",
+      "task": "wide",
+      "mode": "adaptive",
+      "faulted": [
+        "wflex"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 5.323499999999898,
+      "mean_intervention_pct": 40.05958102344791,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.1437336966984406,
+      "mean_worst_lag_pct": 2.5887717794026335,
+      "mean_min_capability_faulted": {
+        "wflex": 0.39840000000000003
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "elbow": 1
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "wflex_force/wide/bypass": {
+      "condition": "wflex_force",
+      "task": "wide",
+      "mode": "bypass",
+      "faulted": [
+        "wflex"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 5.141499999999903,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.6562460232527421,
+      "mean_worst_lag_pct": 28.40672764788757,
+      "mean_min_capability_faulted": {
+        "wflex": 0.3985
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "wflex_fricdamp/round_trip/adaptive": {
+      "condition": "wflex_fricdamp",
+      "task": "round_trip",
+      "mode": "adaptive",
+      "faulted": [
+        "wflex"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 11.441500000000467,
+      "mean_intervention_pct": 47.23376575893085,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.138143931993966,
+      "mean_worst_lag_pct": 2.464685740388722,
+      "mean_min_capability_faulted": {
+        "wflex": 0.3095
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "wflex_fricdamp/round_trip/bypass": {
+      "condition": "wflex_fricdamp",
+      "task": "round_trip",
+      "mode": "bypass",
+      "faulted": [
+        "wflex"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 11.508000000000475,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.6738783628684575,
+      "mean_worst_lag_pct": 29.72651630271033,
+      "mean_min_capability_faulted": {
+        "wflex": 0.30279999999999996
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "elbow": 2
+      },
+      "mean_regrasps": 0.4,
+      "mean_timeouts": 0.0
+    },
+    "wflex_fricdamp/standard/adaptive": {
+      "condition": "wflex_fricdamp",
+      "task": "standard",
+      "mode": "adaptive",
+      "faulted": [
+        "wflex"
+      ],
+      "episodes": 10,
+      "success_rate": 0.9,
+      "mean_duration_s": 13.40850000000022,
+      "mean_intervention_pct": 29.423604350373285,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.18679183221117887,
+      "mean_worst_lag_pct": 7.067096887562731,
+      "mean_min_capability_faulted": {
+        "wflex": 0.26880000000000004
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "elbow": 8
+      },
+      "mean_regrasps": 1.5,
+      "mean_timeouts": 3.3
+    },
+    "wflex_fricdamp/standard/bypass": {
+      "condition": "wflex_fricdamp",
+      "task": "standard",
+      "mode": "bypass",
+      "faulted": [
+        "wflex"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 10.395000000000303,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.6490871340730608,
+      "mean_worst_lag_pct": 19.74411083220747,
+      "mean_min_capability_faulted": {
+        "wflex": 0.3
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "elbow": 3
+      },
+      "mean_regrasps": 0.7,
+      "mean_timeouts": 2.7
+    },
+    "wflex_fricdamp/wide/adaptive": {
+      "condition": "wflex_fricdamp",
+      "task": "wide",
+      "mode": "adaptive",
+      "faulted": [
+        "wflex"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 5.648999999999892,
+      "mean_intervention_pct": 44.90118407216423,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.13988884207398264,
+      "mean_worst_lag_pct": 2.0622634014608154,
+      "mean_min_capability_faulted": {
+        "wflex": 0.31120000000000003
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "wflex_fricdamp/wide/bypass": {
+      "condition": "wflex_fricdamp",
+      "task": "wide",
+      "mode": "bypass",
+      "faulted": [
+        "wflex"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 5.2709999999998995,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.6553463175837108,
+      "mean_worst_lag_pct": 29.637686630425442,
+      "mean_min_capability_faulted": {
+        "wflex": 0.3133
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {
+        "elbow": 2
+      },
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "wroll_force/round_trip/adaptive": {
+      "condition": "wroll_force",
+      "task": "round_trip",
+      "mode": "adaptive",
+      "faulted": [
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 10.472000000000316,
+      "mean_intervention_pct": 40.94229415703411,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.13910283464921241,
+      "mean_worst_lag_pct": 1.909990391459057,
+      "mean_min_capability_faulted": {
+        "wroll": 0.39880000000000004
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "wroll_force/round_trip/bypass": {
+      "condition": "wroll_force",
+      "task": "round_trip",
+      "mode": "bypass",
+      "faulted": [
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 10.020500000000244,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.4377666989792781,
+      "mean_worst_lag_pct": 25.77054566755977,
+      "mean_min_capability_faulted": {
+        "wroll": 0.39870000000000005
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "wroll_force/standard/adaptive": {
+      "condition": "wroll_force",
+      "task": "standard",
+      "mode": "adaptive",
+      "faulted": [
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 7.496999999999939,
+      "mean_intervention_pct": 25.553660701374255,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.13910397015434706,
+      "mean_worst_lag_pct": 2.0385080297690292,
+      "mean_min_capability_faulted": {
+        "wroll": 0.3985
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 2.3
+    },
+    "wroll_force/standard/bypass": {
+      "condition": "wroll_force",
+      "task": "standard",
+      "mode": "bypass",
+      "faulted": [
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 7.818999999999987,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.7886861997537292,
+      "mean_worst_lag_pct": 16.57275045039303,
+      "mean_min_capability_faulted": {
+        "wroll": 0.39840000000000003
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.3,
+      "mean_timeouts": 2.2
+    },
+    "wroll_force/wide/adaptive": {
+      "condition": "wroll_force",
+      "task": "wide",
+      "mode": "adaptive",
+      "faulted": [
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 4.966499999999906,
+      "mean_intervention_pct": 35.44839404187149,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.13909036294197835,
+      "mean_worst_lag_pct": 2.0143271486130208,
+      "mean_min_capability_faulted": {
+        "wroll": 0.3985
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "wroll_force/wide/bypass": {
+      "condition": "wroll_force",
+      "task": "wide",
+      "mode": "bypass",
+      "faulted": [
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 5.008499999999905,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.1033612192196107,
+      "mean_worst_lag_pct": 25.216799925969216,
+      "mean_min_capability_faulted": {
+        "wroll": 0.3985
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "wroll_fricdamp/round_trip/adaptive": {
+      "condition": "wroll_fricdamp",
+      "task": "round_trip",
+      "mode": "adaptive",
+      "faulted": [
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 10.531500000000324,
+      "mean_intervention_pct": 48.325785170425114,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.13816389251716563,
+      "mean_worst_lag_pct": 1.8992010201223792,
+      "mean_min_capability_faulted": {
+        "wroll": 0.3271
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "wroll_fricdamp/round_trip/bypass": {
+      "condition": "wroll_fricdamp",
+      "task": "round_trip",
+      "mode": "bypass",
+      "faulted": [
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 10.024000000000246,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.4342707612318841,
+      "mean_worst_lag_pct": 30.313469936414627,
+      "mean_min_capability_faulted": {
+        "wroll": 0.3261
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "wroll_fricdamp/standard/adaptive": {
+      "condition": "wroll_fricdamp",
+      "task": "standard",
+      "mode": "adaptive",
+      "faulted": [
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 7.927499999999985,
+      "mean_intervention_pct": 26.115090976512022,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.13816448846104162,
+      "mean_worst_lag_pct": 1.5486042283043275,
+      "mean_min_capability_faulted": {
+        "wroll": 0.32739999999999997
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.1,
+      "mean_timeouts": 2.4
+    },
+    "wroll_fricdamp/standard/bypass": {
+      "condition": "wroll_fricdamp",
+      "task": "standard",
+      "mode": "bypass",
+      "faulted": [
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 7.930999999999988,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.7877476121159093,
+      "mean_worst_lag_pct": 18.173198002629423,
+      "mean_min_capability_faulted": {
+        "wroll": 0.3255
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 2.5
+    },
+    "wroll_fricdamp/wide/adaptive": {
+      "condition": "wroll_fricdamp",
+      "task": "wide",
+      "mode": "adaptive",
+      "faulted": [
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 5.001499999999905,
+      "mean_intervention_pct": 40.810698466052536,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 0.13815429256714554,
+      "mean_worst_lag_pct": 1.761104586976004,
+      "mean_min_capability_faulted": {
+        "wroll": 0.3272
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    },
+    "wroll_fricdamp/wide/bypass": {
+      "condition": "wroll_fricdamp",
+      "task": "wide",
+      "mode": "bypass",
+      "faulted": [
+        "wroll"
+      ],
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_duration_s": 5.001499999999905,
+      "mean_intervention_pct": 0.0,
+      "aborted_episodes": 0,
+      "abort_reasons": {
+        "lost_tracking": 0,
+        "stall": 0
+      },
+      "mean_worst_track_rad": 1.1055283631693686,
+      "mean_worst_lag_pct": 28.950968958272757,
+      "mean_min_capability_faulted": {
+        "wroll": 0.3264
+      },
+      "detected_all_episodes": 10,
+      "missed_by_joint": {},
+      "median_detection_latency_s": 0.015000000000000013,
+      "false_alarm_steps_by_joint": {},
+      "mean_regrasps": 0.0,
+      "mean_timeouts": 0.0
+    }
+  },
+  "wall_s": 435.7
+}

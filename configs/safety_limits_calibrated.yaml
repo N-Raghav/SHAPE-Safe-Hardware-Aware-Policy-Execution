@@ -70,3 +70,8 @@ health:
   recover_per_s: 0.5
   severe_track_rad: 0.15
   severe_hold_s: 0.5
+  leash_rad: 0.1
+  stall_vel: 0.05
+  stall_hold_s: 1.0
+  stall_hold_contact_s: 3.0
+  torque_in_contact: true

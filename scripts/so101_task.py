@@ -55,18 +55,27 @@ def build_model(model_xml: Path) -> mujoco.MjModel:
     return spec.compile()
 
 
-@dataclass
-class Faults:
-    """Plant degradation applied to the simulated 'real' arm only."""
-    joint: int = 1                 # 0-based; 1 == shoulder_lift == '_2'
+@dataclass(frozen=True)
+class JointFault:
+    joint: int                     # 0-based; 1 == shoulder_lift == '_2'
     force_scale: float = 1.0
     friction_scale: float = 1.0
     damping_scale: float = 1.0
-    onset_s: float = 0.0           # fault switches on at this sim time
+
+
+@dataclass(frozen=True)
+class Faults:
+    """Plant degradation applied to the simulated 'real' arm only (any set of joints)."""
+    joints: tuple = ()
+    onset_s: float = 0.0           # faults switch on at this sim time
 
     @property
     def active(self):
-        return self.force_scale != 1.0 or self.friction_scale != 1.0 or self.damping_scale != 1.0
+        return any(f.force_scale != 1.0 or f.friction_scale != 1.0 or f.damping_scale != 1.0 for f in self.joints)
+
+    @property
+    def faulted(self):
+        return sorted({f.joint for f in self.joints})
 
 
 class Robot:
@@ -92,11 +101,12 @@ class Robot:
         assert min(self.jnt + self.act + [self.site, self.cube, self.target] + self.jaws) >= 0, "model is missing names"
         assert self.pocket_fixed and self.pocket_moving, "pocket geoms not found"
 
-    def apply_faults(self, f: Faults, nominal: dict):
-        j, a, v = f.joint, self.act[f.joint], self.vid[f.joint]
-        self.m.actuator_forcerange[a] = nominal["forcerange"][a] * f.force_scale
-        self.m.dof_frictionloss[v] = nominal["frictionloss"][v] * f.friction_scale
-        self.m.dof_damping[v] = nominal["damping"][v] * f.damping_scale
+    def apply_faults(self, faults: Faults, nominal: dict):
+        for f in faults.joints:
+            a, v = self.act[f.joint], self.vid[f.joint]
+            self.m.actuator_forcerange[a] = nominal["forcerange"][a] * f.force_scale
+            self.m.dof_frictionloss[v] = nominal["frictionloss"][v] * f.friction_scale
+            self.m.dof_damping[v] = nominal["damping"][v] * f.damping_scale
 
     def nominal(self):
         return {"forcerange": self.m.actuator_forcerange.copy(), "frictionloss": self.m.dof_frictionloss.copy(),
@@ -108,6 +118,10 @@ class Robot:
 
     def cube_pos(self, d):
         return d.xpos[self.cube].copy()
+
+    def cube_yaw(self, d):
+        w, x, y, z = d.xquat[self.cube]
+        return float(np.arctan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z)))
 
     def site_pos(self, d):
         return d.site_xpos[self.site].copy()
@@ -137,7 +151,9 @@ class DLSIK:
         self.jp = np.zeros((3, model.nv)); self.jr = np.zeros((3, model.nv))
         self.cols = robot.vid[:ARM_DOF]
 
-    def solve(self, q_seed, pos, rot=GRASP_DOWN):
+    def solve(self, q_seed, pos, rot=GRASP_DOWN, yaw_free=False, snap_yaw=None):
+        """snap_yaw: with yaw_free, turn the gripper to the nearest 90-degree multiple of this
+        heading (cube face alignment) instead of leaving yaw free."""
         q = np.array(q_seed[:ARM_DOF], dtype=float)
         lo, hi = self.r.ctrl_lo[:ARM_DOF], self.r.ctrl_hi[:ARM_DOF]
         qa = self.r.qid[:ARM_DOF]
@@ -147,7 +163,15 @@ class DLSIK:
             mujoco.mj_comPos(self.m, self.d)
             R = self.d.site_xmat[self.r.site].reshape(3, 3)
             ep = pos - self.d.site_xpos[self.r.site]
-            er = 0.5 * (np.cross(R[:, 0], rot[:, 0]) + np.cross(R[:, 1], rot[:, 1]) + np.cross(R[:, 2], rot[:, 2]))
+            if yaw_free and snap_yaw is not None:
+                h = np.arctan2(R[1, 0], R[0, 0])
+                t = snap_yaw + np.round((h - snap_yaw) / (np.pi / 2)) * (np.pi / 2)
+                Rt = np.array([[np.cos(t), -np.sin(t), 0], [np.sin(t), np.cos(t), 0], [0, 0, 1.0]]) @ GRASP_DOWN
+                er = 0.5 * (np.cross(R[:, 0], Rt[:, 0]) + np.cross(R[:, 1], Rt[:, 1]) + np.cross(R[:, 2], Rt[:, 2]))
+            elif yaw_free:  # only point the gripper down; yaw about vertical is free
+                er = np.cross(R[:, 2], rot[:, 2])
+            else:
+                er = 0.5 * (np.cross(R[:, 0], rot[:, 0]) + np.cross(R[:, 1], rot[:, 1]) + np.cross(R[:, 2], rot[:, 2]))
             e = self.w * np.r_[ep, er]
             if np.linalg.norm(ep) < 2e-4 and np.linalg.norm(er) < 2e-3:
                 break
@@ -166,8 +190,10 @@ class ScriptedExpert:
     matches the browser where the gate sits after the controllers.
     """
 
-    def __init__(self, robot: Robot, ik: DLSIK, data, dt: float):
+    def __init__(self, robot: Robot, ik: DLSIK, data, dt: float, yaw_free=False):
         self.r, self.ik, self.d, self.dt = robot, ik, data, dt
+        self.yaw_free = yaw_free
+        self.snap_yaw = None
         self.arm = HOME[:ARM_DOF].copy()
         self.grip = GRIPPER_OPEN
         self.ik_target = None
@@ -177,7 +203,7 @@ class ScriptedExpert:
 
     def command(self):
         if self.ik_target is not None and not self.homing:
-            self.arm = self.ik.solve(self.arm, self.ik_target)
+            self.arm = self.ik.solve(self.arm, self.ik_target, yaw_free=self.yaw_free, snap_yaw=self.snap_yaw)
         return np.r_[self.arm, np.clip(self.grip, self.r.ctrl_lo[5], self.r.ctrl_hi[5])]
 
     def ticks(self, seconds):
@@ -213,8 +239,10 @@ class ScriptedExpert:
             yield
         yield from self.ticks(settle)
 
-    def episode(self):
+    def episode(self, drop_xy=None):
+        """One pick-and-place. drop_xy defaults to the green pad position."""
         r, d = self.r, self.d
+        self.ik_target, self.homing, self.arm = None, False, self.arm
         cube0 = r.cube_pos(d)
         both = lifted = False
         for attempt in range(3):
@@ -222,6 +250,7 @@ class ScriptedExpert:
                 break
             c = r.cube_pos(d)
             self.grip = GRIPPER_OPEN
+            self.snap_yaw = r.cube_yaw(d)  # align jaws with cube faces for the grasp
             tgt = np.array([c[0], c[1], c[2] + HOVER_DZ])
             for _ in range(6):
                 yield from self.move_to("align", tgt, 0.005, 1.5)
@@ -252,7 +281,8 @@ class ScriptedExpert:
                 c2 = r.cube_pos(d)
                 yield from self.move_to("re-hover", [c2[0], c2[1], CUBE_REST_Z + HOVER_DZ], 0.012, 1.5)
                 yield from self.ticks(0.3)
-        drop = d.xpos[r.target][:2].copy()
+        self.snap_yaw = None
+        drop = np.array(drop_xy, float) if drop_xy is not None else d.xpos[r.target][:2].copy()
         yield from self.move_to("carry", [drop[0], drop[1], cube0[2] + LIFT_DZ], 0.025)
         held = r.cube_pos(d)[2] > cube0[2] + LIFT_THRESHOLD and r.grasped(d)
         yield from self.move_to("pre-place", [drop[0], drop[1], cube0[2] + 0.045], 0.010)
