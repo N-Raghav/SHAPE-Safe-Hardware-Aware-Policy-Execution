@@ -66,8 +66,17 @@ class GateDecision:
 
 
 class ShapeGate:
-    def __init__(self, lower, upper, max_rate, dt, min_capability_scale=0.1, leash_rad=0.1):
+    """fallback_mode 'hold' freezes the last approved command. 'rest' instead moves the
+    arm joints (0-4) toward rest_pose at rest_rate_rad_s and holds the gripper, so a
+    joint that can no longer carry the arm is folded into a low-gravity pose under
+    control instead of being left to sag."""
+
+    def __init__(self, lower, upper, max_rate, dt, min_capability_scale=0.1, leash_rad=0.1,
+                 fallback_mode="hold", rest_pose=None, rest_rate_rad_s=0.5, path_preserving=True):
         self.leash = leash_rad
+        self.path_preserving = path_preserving
+        self.fallback_mode, self.rest_rate = fallback_mode, rest_rate_rad_s
+        self.rest_pose = None if rest_pose is None else np.asarray(rest_pose, float)
         self.lower, self.upper = np.asarray(lower, float), np.asarray(upper, float)
         self.max_rate, self.dt = np.asarray(max_rate, float), dt
         self.min_scale = min_capability_scale
@@ -75,16 +84,46 @@ class ShapeGate:
     def filter(self, prev, proposed, capability, fallback=False, measured=None, leash_mask=None) -> GateDecision:
         prev, proposed = np.asarray(prev, float), np.asarray(proposed, float)
         if fallback:
-            return GateDecision(prev.copy(), "fallback", np.ones_like(prev, bool))
+            action = prev.copy()
+            if self.fallback_mode == "rest" and self.rest_pose is not None:
+                step = self.rest_rate * self.dt
+                for j in range(5):
+                    if np.isfinite(self.rest_pose[j]):
+                        action[j] = prev[j] + np.clip(self.rest_pose[j] - prev[j], -step, step)
+            return GateDecision(action, "fallback", np.ones_like(prev, bool))
         if np.any(~np.isfinite(proposed)):
             return GateDecision(prev.copy(), "reject", np.ones_like(prev, bool))
         allowed = self.max_rate * self.dt * np.clip(capability, self.min_scale, 1.0)
         target = np.clip(proposed, self.lower, self.upper)
-        action = prev + np.clip(target - prev, -allowed, allowed)
+        delta = target - prev
+        if self.path_preserving:
+            # Scale the whole arm step by the factor the most-limited joint needs, so all arm
+            # joints keep their proportions and the gripper path keeps its shape. Clamping each
+            # joint independently bends the path (a throttled shoulder with a faster elbow and
+            # wrist swept the gripper down into a placed cube on the way home).
+            arm = slice(0, 5)
+            with np.errstate(divide="ignore", invalid="ignore"):
+                ratio = np.where(np.abs(delta[arm]) > 1e-12, allowed[arm] / np.abs(delta[arm]), np.inf)
+            s_arm = min(1.0, float(ratio.min()))
+            step = delta.copy()
+            step[arm] *= s_arm
+            # The gripper is slowed by the same factor so it stays in step with the arm: a
+            # chunking policy encodes timing (e.g. "open as the arm arrives over the pad"),
+            # and an unscaled gripper opened early while the slowed arm was still 64 mm short.
+            step[5:] = np.clip(delta[5:] * s_arm, -allowed[5:], allowed[5:])
+            action = prev + step
+        else:
+            action = prev + np.clip(delta, -allowed, allowed)
         if measured is not None and leash_mask is not None:
             gap_new, gap_old = np.abs(action - measured), np.abs(prev - measured)
             widen = leash_mask & (gap_new > self.leash) & (gap_new > gap_old)
-            action = np.where(widen, prev, action)
+            if self.path_preserving and widen[:5].any():
+                # Hold the whole arm (and gripper) while a lagging alarmed joint catches up. Holding only
+                # that joint let the others run on, which bent the path: a held, worn elbow plus a
+                # descending shoulder pushed the gripper into the table at full elbow torque.
+                action = prev.copy()
+            else:
+                action = np.where(widen, prev, action)
         clamped = np.abs(action - proposed) > 1e-9
         return GateDecision(action, "retime" if clamped.any() else "execute", clamped)
 
@@ -138,6 +177,8 @@ class HealthMonitor:
         self.severe_count = np.where(self.alarm & exhausted & lagging, self.severe_count + 1, 0)
         if qvel is not None and tracking_error is not None:
             stalled = self.alarm & (np.abs(tracking_error) >= 0.9 * self.leash) & (np.abs(qvel) < self.stall_vel)
+            if getattr(self, "pause_stall", False):   # a deliberate pause (cool-down) is not a stall
+                stalled[:] = False
             self.stall_count = np.where(stalled, self.stall_count + 1, 0)
         if not self.fallback:  # latched until reset
             if np.any(self.severe_count >= self.severe_steps):
@@ -145,3 +186,24 @@ class HealthMonitor:
             elif np.any(self.stall_count >= (self.stall_steps_contact if not torque_valid else self.stall_steps)):
                 self.fallback, self.fallback_reason = True, "stall"
         return self.capability
+
+
+def torque_allowance(capability, tau_nominal, hold_torque, gravity_margin=1.3, fault_torque=None):
+    """Effort allowance per joint (Nm): the torque SHAPE lets each motor use.
+
+    allowance = gravity_margin x (torque to hold the pose + torque lost to the measured
+                wear) + capability x nominal limit for actual motion, capped at nominal.
+    So a worn joint always gets what it needs to carry the arm and overcome its own
+    friction, but its budget for accelerating is scaled down by its health. With no
+    fault_torque this reduces to max(capability x nominal, margin x hold).
+    On the SO-101 this maps to the STS3215 torque-limit register; in simulation it
+    sets actuator_forcerange.
+    """
+    tau_nominal = np.asarray(tau_nominal, float)
+    cap = np.asarray(capability, float) * tau_nominal
+    hold = np.abs(np.asarray(hold_torque, float))
+    if fault_torque is None:
+        allow = np.maximum(cap, gravity_margin * hold)
+    else:
+        allow = gravity_margin * (hold + np.abs(np.asarray(fault_torque, float))) + cap
+    return np.minimum(allow, tau_nominal)

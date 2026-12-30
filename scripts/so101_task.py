@@ -61,6 +61,7 @@ class JointFault:
     force_scale: float = 1.0
     friction_scale: float = 1.0
     damping_scale: float = 1.0
+    cooling_scale: float = 1.0     # thermal resistance multiplier (blocked airflow, worn heat path)
 
 
 @dataclass(frozen=True)
@@ -71,7 +72,14 @@ class Faults:
 
     @property
     def active(self):
-        return any(f.force_scale != 1.0 or f.friction_scale != 1.0 or f.damping_scale != 1.0 for f in self.joints)
+        return any(f.force_scale != 1.0 or f.friction_scale != 1.0 or f.damping_scale != 1.0 or f.cooling_scale != 1.0
+                   for f in self.joints)
+
+    def cooling_scales(self, n=6):
+        c = np.ones(n)
+        for f in self.joints:
+            c[f.joint] *= f.cooling_scale
+        return c
 
     @property
     def faulted(self):
@@ -188,10 +196,29 @@ class ScriptedExpert:
     The expert reads the *measured* state (EE, pocket, cube) and outputs a raw
     6-D joint target. It never sees whether SHAPE modified that target, which
     matches the browser where the gate sits after the controllers.
+
+    health (optional): a callable returning SHAPE's per-joint capability (6,).
+    When given, the expert becomes capability-aware:
+      * move/glide time budgets stretch by 1 / (min arm capability)
+      * gripper ramps stretch by 1 / gripper capability, and the grasp check waits
+        until the jaws have stopped moving
+    It does not fix degraded-gripper grasps: a slow jaw shoves the cube about 13 mm
+    out of the pocket before the fixed jaw engages, and grasp-height and pre-offset
+    changes did not help (0/64 in a sweep). That needs a different grasp strategy.
+    Without health it behaves exactly like ScriptedExpert.tsx.
     """
 
-    def __init__(self, robot: Robot, ik: DLSIK, data, dt: float, yaw_free=False):
+    MAX_STRETCH = 4.0
+
+    def __init__(self, robot: Robot, ik: DLSIK, data, dt: float, yaw_free=False, health=None, strategy=None):
         self.r, self.ik, self.d, self.dt = robot, ik, data, dt
+        self.health = health
+        # Recovery strategy knobs (set by the supervisor; empty dict = original behaviour):
+        #   grip_preshape: gripper angle (rad) to close to before descending, so a weak or slow
+        #                  jaw only travels a few millimetres to the cube
+        #   close_ramp_s:  duration of the final gripper close ramp
+        #   drop_xy:       place the cube here instead (pre-approved spot nearer the base)
+        self.strategy = strategy if strategy is not None else {}
         self.yaw_free = yaw_free
         self.snap_yaw = None
         self.arm = HOME[:ARM_DOF].copy()
@@ -206,6 +233,15 @@ class ScriptedExpert:
             self.arm = self.ik.solve(self.arm, self.ik_target, yaw_free=self.yaw_free, snap_yaw=self.snap_yaw)
         return np.r_[self.arm, np.clip(self.grip, self.r.ctrl_lo[5], self.r.ctrl_hi[5])]
 
+    def _cap(self):
+        return np.ones(6) if self.health is None else np.clip(np.asarray(self.health(), float), 1e-3, 1.0)
+
+    def arm_stretch(self):
+        return min(self.MAX_STRETCH, 1.0 / self._cap()[:ARM_DOF].min())
+
+    def grip_stretch(self):
+        return min(self.MAX_STRETCH, 1.0 / self._cap()[5])
+
     def ticks(self, seconds):
         for _ in range(max(1, int(round(seconds / self.dt)))):
             yield
@@ -219,13 +255,13 @@ class ScriptedExpert:
             dist = np.linalg.norm(self.r.site_pos(self.d) - self.ik_target)
             if dist < eps:
                 return True
-            if t > timeout:
+            if t > timeout * self.arm_stretch():
                 self.log.append(f"TIMEOUT {label} d={dist:.4f}")
                 return False
 
     def glide_to(self, label, pos, seconds, eps=0.012):
         start = self.ik_target.copy()
-        n = max(1, int(round(seconds / self.dt)))
+        n = max(1, int(round(seconds * self.arm_stretch() / self.dt)))
         for s in range(1, n + 1):
             self.ik_target = start + (np.asarray(pos) - start) * s / n
             yield
@@ -233,11 +269,19 @@ class ScriptedExpert:
 
     def ramp_gripper(self, value, ramp=0.3, settle=0.25):
         start = self.grip
-        n = max(1, int(round(ramp / self.dt)))
+        k = self.grip_stretch()
+        n = max(1, int(round(ramp * k / self.dt)))
         for s in range(1, n + 1):
             self.grip = start + (value - start) * s / n
             yield
-        yield from self.ticks(settle)
+        yield from self.ticks(settle * k)
+        if self.health is not None and k > 1.0:
+            # Closed-loop: wait for the jaws to actually stop before trusting contacts.
+            still, waited = 0, 0.0
+            while still < 4 and waited < 1.5 * k:
+                yield
+                waited += self.dt
+                still = still + 1 if abs(self.d.qvel[self.r.vid[5]]) < 0.05 else 0
 
     def episode(self, drop_xy=None):
         """One pick-and-place. drop_xy defaults to the green pad position."""
@@ -258,15 +302,19 @@ class ScriptedExpert:
                 if np.hypot(*err) < 0.004:
                     break
                 tgt[:2] += err
-            yield from self.move_to("descend", [tgt[0], tgt[1], c[2] + GRASP_DZ], 0.008, 1.8)
+            grasp_dz = GRASP_DZ
+            pre = self.strategy.get("grip_preshape")
+            if pre is not None:
+                yield from self.ramp_gripper(float(pre), 0.25, 0.15)
+            yield from self.move_to("descend", [tgt[0], tgt[1], c[2] + grasp_dz], 0.008, 1.8)
             for _ in range(2):
                 err = r.cube_pos(d)[:2] - r.pocket(d)[:2]
                 if np.hypot(*err) < 0.004:
                     break
                 tgt[:2] += err
-                yield from self.move_to("re-center", [tgt[0], tgt[1], c[2] + GRASP_DZ], 0.006, 1.2)
+                yield from self.move_to("re-center", [tgt[0], tgt[1], c[2] + grasp_dz], 0.006, 1.2)
             yield from self.ticks(0.15)
-            yield from self.ramp_gripper(GRIPPER_CLOSED, 0.3, 0.25)
+            yield from self.ramp_gripper(GRIPPER_CLOSED, self.strategy.get("close_ramp_s", 0.3), 0.25)
             hits = 0
             for _ in range(5):
                 hits += r.grasped(d)
@@ -283,6 +331,8 @@ class ScriptedExpert:
                 yield from self.ticks(0.3)
         self.snap_yaw = None
         drop = np.array(drop_xy, float) if drop_xy is not None else d.xpos[r.target][:2].copy()
+        if self.strategy.get("drop_xy") is not None:      # supervisor moved the drop to a safer spot
+            drop = np.array(self.strategy["drop_xy"], float)
         yield from self.move_to("carry", [drop[0], drop[1], cube0[2] + LIFT_DZ], 0.025)
         held = r.cube_pos(d)[2] > cube0[2] + LIFT_THRESHOLD and r.grasped(d)
         yield from self.move_to("pre-place", [drop[0], drop[1], cube0[2] + 0.045], 0.010)

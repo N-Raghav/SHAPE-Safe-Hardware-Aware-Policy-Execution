@@ -38,7 +38,7 @@ def main():
     args = p.parse_args()
     model, cfg = str(DEFAULT_MODEL), str(DEFAULT_CONFIG)
     robot = Robot(build_model(DEFAULT_MODEL))
-    lower, upper, _, _, _ = load_config(DEFAULT_CONFIG, robot)
+    lower, upper, _, _, _, _ = load_config(DEFAULT_CONFIG, robot)
 
     base_rate = [2, 2, 2, 2, 2, GRIPPER_RATE]
     with ProcessPoolExecutor(args.workers) as pool:
@@ -77,7 +77,9 @@ def main():
     out = {"joints": {}, "health": {"window_s": 0.1, "persistence": 3, "c_min": 0.25, "recover_per_s": 0.5,
                                     "severe_track_rad": 0.15, "severe_hold_s": 0.5,
                                     "leash_rad": 0.1, "stall_vel": 0.05, "stall_hold_s": 1.0, "stall_hold_contact_s": 3.0,
-                                    "torque_in_contact": True}}
+                                    "torque_in_contact": True},
+           "effort": {"enabled": True, "gravity_margin": 1.3},
+           "fallback": {"mode": "hold", "rest_pose": [None, -1.28, 1.13, 1.66, None], "rate_rad_s": 0.5}}
     for i in range(6):
         out["joints"][f"_{i + 1}"] = {
             "position_min": round(float(lower[i]), 5), "position_max": round(float(upper[i]), 5),

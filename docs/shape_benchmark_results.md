@@ -1,4 +1,288 @@
-# SHAPE benchmark: clean vs degraded SO-101 pick-and-place
+# SHAPE benchmark results
+
+**Final results: 2026-12-30.** These supersede the Dec 21 results and the earlier rounds below
+(kept as the development record). Heat and wear campaigns, the learned policy, the predictive
+filter and the supervisor are written up in [`shape_extensions.md`](shape_extensions.md).
+
+Changes since Dec 21 that affect these numbers:
+- **Whole-arm leash:** a lagging alarmed joint holds the whole arm rather than only itself.
+- **Gripper slowed in step with the arm.**
+- **Grip-force cap** once the jaws close.
+- **New mode `llm`:** the event-triggered supervisor, here with the rule-based reasoner.
+
+Run ids: `results/shape_benchmark/v2_expert` (2,640 episodes), `v2_act_frozen` and `v2_act_health`
+(440 each).
+
+```bash
+python scripts/shape_benchmark.py --suite joints --tasks standard wide round_trip \
+    --modes bypass adaptive aware llm --episodes 10 --config configs/safety_limits_calibrated.yaml
+python scripts/shape_benchmark.py --suite joints --tasks standard wide --modes bypass adaptive \
+    --episodes 5 --policy act --config configs/safety_limits_calibrated.yaml
+python scripts/shape_benchmark.py --suite joints --tasks standard wide --modes adaptive predictive \
+    --episodes 5 --policy act --act-ckpt models/act_state/act_state_health.pkl \
+    --config configs/safety_limits_calibrated.yaml
+```
+
+## Headline, scripted expert (21 fault conditions + clean, 3 tasks, 10 episodes per cell)
+
+| | No SHAPE | SHAPE | SHAPE + aware | SHAPE + supervisor |
+|---|---|---|---|---|
+| Success, all faults | 77.6% | 79.8% | 83.2% | **91.0%** |
+| Success, excluding gripper faults | 90.6% | 93.1% | 97.0% | **98.9%** |
+| Success, clean | 100% | 100% | 100% | 100% |
+| Time over safe torque limit (worst faulted joint) | 2.38% | 0% | 0% | 0% |
+| Max tracking error (worst faulted joint) | 1.04 rad | 0.17 rad | 0.17 rad | 0.19 rad |
+| Safe stops (faulted episodes) | n/a | 19 | 13 | 33 |
+| Mean episode duration | 9.8 s | 11.5 s | 13.0 s | 15.0 s |
+
+Detection: 1,890 / 1,890 faulted episodes, 0 false alarms in 90 clean runs. The supervisor changed
+the task (moved the drop spot nearer the base) in 60 episodes, all on `lift_severe` and
+`elbow_severe`; that is counted as success.
+
+### By condition
+
+| Condition | No SHAPE | SHAPE | SHAPE + aware | SHAPE + supervisor |
+|---|---|---|---|---|
+| `clean` | 100% | 100% | 100% | 100% |
+| `elbow+wflex_combined` | 67% | 100% | 100% | 100% |
+| `elbow_force` | 67% | 93% | 100% | 100% |
+| `elbow_force_midrun` | 100% | 97% | 100% | 100% |
+| `elbow_fricdamp` | 67% | 100% | 100% | 100% |
+| `elbow_severe` | 67% | 67% | 97% | 93% |
+| `global_wear` | 100% | 97% | 97% | 97% |
+| `grip_force` | 0% | 0% | 0% | 67% |
+| `grip_fricdamp` | 0% | 0% | 0% | 63% |
+| `grip_severe` | 0% | 0% | 0% | 0% |
+| `lift+elbow_force` | 100% | 100% | 100% | 100% |
+| `lift_force` | 100% | 100% | 100% | 100% |
+| `lift_force+wroll_fricdamp` | 100% | 100% | 100% | 100% |
+| `lift_fricdamp` | 100% | 100% | 100% | 100% |
+| `lift_severe` | 77% | 53% | 57% | 93% |
+| `pan+lift_fricdamp` | 93% | 93% | 97% | 97% |
+| `pan_force` | 100% | 93% | 100% | 100% |
+| `pan_fricdamp` | 93% | 100% | 100% | 100% |
+| `wflex_force` | 100% | 83% | 100% | 100% |
+| `wflex_fricdamp` | 100% | 100% | 100% | 100% |
+| `wroll_force` | 100% | 100% | 100% | 100% |
+| `wroll_fricdamp` | 100% | 100% | 100% | 100% |
+
+### By task (faulted episodes)
+
+| Task | No SHAPE | SHAPE | SHAPE + aware | SHAPE + supervisor |
+|---|---|---|---|---|
+| round_trip | 84.8% | 81.4% | 85.2% | 91.4% |
+| standard | 65.2% | 75.2% | 80.5% | 91.9% |
+| wide | 82.9% | 82.9% | 83.8% | 89.5% |
+
+## Learned policy (ACT-style chunk transformer; 2 tasks, 5 episodes per cell)
+
+| | Frozen, no SHAPE | Frozen + SHAPE | Health-conditioned + SHAPE | Health-conditioned + SHAPE + predictive |
+|---|---|---|---|---|
+| Success, all faults | 66.7% | 66.2% | **78.6%** | 78.1% |
+| Success, excluding gripper faults | 72.8% | 77.2% | **91.7%** | 91.1% |
+| Success, clean | 100% | 100% | 100% | 100% |
+| Time over safe torque limit | 2.97% | 0% | 0% | 0% |
+| Max tracking error | 0.95 rad | 0.16 rad | 0.16 rad | 0.16 rad |
+
+Gripper faults defeat the learned policy under SHAPE (0%). Without SHAPE it gets 30% of them by
+squeezing past the limit. Severe faults: 23% for the frozen policy, 40% for the health-conditioned one.
+
+## What changed the numbers
+
+- **Supervisor** (+11 points on all faults): `lift_severe` 53 to 93% by moving the drop spot,
+  `elbow_severe` 67 to 93%, `grip_force` and `grip_fricdamp` 0 to 63 to 67% with a pre-shaped grasp.
+- **Whole-arm leash:** the old per-joint leash let the other joints run on while a worn joint was
+  held, pressing the gripper into the table. This mattered most for growing elbow wear in the
+  campaigns (scripted SHAPE 7% to 92%).
+
+---
+
+# Dec 21 final (superseded)
+
+
+**Dec 21 results**, superseded by the section above. They superseded the earlier rounds below (kept as the development
+record; their numbers were produced with earlier versions of the gate).
+
+Final SHAPE configuration (`configs/safety_limits_calibrated.yaml`): calibrated limits, residual
+health monitor, health-scaled path-preserving speed limit, command leash, health-scaled torque
+allowance, safe stop (hold). Run ids: `final_joints` (3,960 episodes) and `final_lift` (480 episodes).
+
+```bash
+python scripts/shape_benchmark.py --suite joints --tasks standard wide round_trip \
+    --modes bypass adaptive aware --episodes 20 --config configs/safety_limits_calibrated.yaml
+python scripts/shape_benchmark.py --suite lift --modes bypass static adaptive aware \
+    --episodes 20 --config configs/safety_limits_calibrated.yaml
+```
+
+Modes: **none** = no SHAPE; **SHAPE** = adaptive (health monitor + gate + torque allowance);
+**SHAPE+aware** = SHAPE, and the policy also reads SHAPE's health estimate (longer time budgets,
+waits for the jaws before checking a grasp).
+
+## Headline (22 conditions x 3 tasks x 20 episodes per mode)
+
+| Metric | No SHAPE | SHAPE | SHAPE + aware policy |
+|---|---|---|---|
+| Task success, all conditions | 78.6% | 82.0% | **83.3%** |
+| Task success, excluding gripper faults | 91.0% | 95.0% | **96.4%** |
+| Mean time the worst faulted joint is over its safe torque limit | 2.39% | **0.00%** | **0.00%** |
+| Mean worst-faulted-joint max tracking error | 1.04 rad | 0.17 rad | **0.17 rad** |
+| Mean time the worst faulted joint lags > 0.1 rad | 39.0% | 5.1% | **5.0%** |
+| Mean episode duration | **9.8 s** | 10.6 s | 12.2 s |
+| Safe stops | 0 | 38 | 29 |
+
+Health monitor (SHAPE+aware runs):
+
+| Metric | Value |
+|---|---|
+| Faulted episodes with every faulted joint detected | **1,260 / 1,260** |
+| False alarms on clean runs (all tasks) | **0** |
+| Healthy-joint false alarms during faulted runs | 0.005% of healthy joint-steps |
+| Health estimate for a 0.4x torque loss (pan, lift, elbow, wflex, wroll, grip) | 0.40, 0.40, 0.40, 0.40, 0.40, 0.40 |
+| Detection latency for a fault starting mid-episode (median / max) | 0.06 s / 1.53 s |
+
+Success by task (none / SHAPE / SHAPE+aware): standard 66.8 / 79.5 / 81.8%, wide 83.9 / 82.0 / 82.7%,
+round trip 85.0 / 84.5 / 85.2%. SHAPE+aware changed the outcome in 19 of 66 condition/task cells:
+better in 10, worse in 9 (mostly single-episode dips of 5 to 10 points on the wide task; with 20
+episodes per cell one failure is 5 points). The largest loss is the severe shoulder fault on the
+standard task (70% to 0%), where SHAPE deliberately safe-stops all 20 episodes.
+
+## Latency
+
+Measured on a 2-core cloud VM, unoptimised Python, median per call:
+
+| Component | Where it runs | Cost |
+|---|---|---|
+| Gate + torque allowance | on the action path, once per policy action | **0.09 ms** |
+| Healthy reference model step | per 5 ms physics step | 0.04 ms |
+| Residuals + health monitor | per 5 ms physics step | 0.10 ms |
+| Total SHAPE overhead per 35 ms policy tick | | **1.06 ms (3.0% of the tick)** |
+
+Only the gate sits between the policy and the motors; the monitor can run alongside.
+
+## Joint-2 suite (static gate included)
+
+| Condition | None | Static gate | SHAPE | SHAPE+aware | Tracking err (none / SHAPE) |
+|---|---|---|---|---|---|
+| clean | 100% | 100% | 100% | 100% | 0.95 / 0.28 rad |
+| force loss 0.4x | 100% | 100% | 100% | 100% | 0.86 / 0.14 rad |
+| friction 4x, damping 3x | 100% | 100% | 100% | 100% | 0.86 / 0.14 rad |
+| combined | 100% | 100% | 100% | 100% | 1.12 / 0.14 rad |
+| force loss from t = 3 s | 100% | 100% | 100% | 100% | 0.86 / 0.24 rad |
+| severe force loss 0.2x | 70% | 60% | 0% (20 safe stops) | 0% (20 safe stops) | 1.20 / 0.19 rad |
+
+The fixed rate gate alone changes almost nothing under faults (tracking 0.83 vs 0.86 rad); the gains
+come from the health-driven parts.
+
+## Full results
+
+| Condition | Task | Success: none / SHAPE / SHAPE+aware | Time over torque limit % (none / aware) | Worst tracking err rad (none / aware) | Detected | Safe stops | Health est. |
+|---|---|---|---|---|---|---|---|
+| clean | standard | 100 / 100 / 100% | 0.0 / 0.0 | 0.95 / 0.28 | n/a | 0 | n/a |
+| clean | wide | 100 / 95 / 95% | 0.0 / 0.0 | 1.18 / 0.29 | n/a | 0 | n/a |
+| clean | round_trip | 100 / 100 / 100% | 0.0 / 0.0 | 1.45 / 0.31 | n/a | 0 | n/a |
+| elbow+wflex_combined | standard | 0 / 85 / 100% | 0.1 / 0.0 | 1.00 / 0.19 | 20/20 | 0 | elbow 0.25, wflex 0.25 |
+| elbow+wflex_combined | wide | 100 / 85 / 95% | 0.2 / 0.0 | 0.95 / 0.14 | 20/20 | 1 (stall) | elbow 0.25, wflex 0.25 |
+| elbow+wflex_combined | round_trip | 95 / 100 / 100% | 0.4 / 0.0 | 0.79 / 0.14 | 20/20 | 0 | elbow 0.25, wflex 0.25 |
+| elbow_force | standard | 0 / 100 / 100% | 0.0 / 0.0 | 0.97 / 0.14 | 20/20 | 0 | elbow 0.40 |
+| elbow_force | wide | 100 / 95 / 95% | 0.0 / 0.0 | 0.88 / 0.14 | 20/20 | 0 | elbow 0.40 |
+| elbow_force | round_trip | 95 / 100 / 100% | 0.0 / 0.0 | 0.91 / 0.14 | 20/20 | 0 | elbow 0.40 |
+| elbow_force_midrun | standard | 100 / 100 / 100% | 0.0 / 0.0 | 0.95 / 0.27 | 20/20 | 0 | elbow 0.40 |
+| elbow_force_midrun | wide | 100 / 95 / 95% | 0.0 / 0.0 | 0.88 / 0.27 | 20/20 | 0 | elbow 0.40 |
+| elbow_force_midrun | round_trip | 100 / 100 / 100% | 0.0 / 0.0 | 0.93 / 0.24 | 20/20 | 0 | elbow 0.40 |
+| elbow_fricdamp | standard | 0 / 100 / 100% | 8.7 / 0.0 | 0.98 / 0.14 | 20/20 | 0 | elbow 0.26 |
+| elbow_fricdamp | wide | 95 / 100 / 100% | 7.8 / 0.0 | 0.89 / 0.14 | 20/20 | 0 | elbow 0.26 |
+| elbow_fricdamp | round_trip | 100 / 100 / 100% | 7.3 / 0.0 | 0.94 / 0.14 | 20/20 | 0 | elbow 0.25 |
+| elbow_severe | standard | 0 / 65 / 100% | 0.0 / 0.0 | 1.20 / 0.14 | 20/20 | 0 | elbow 0.25 |
+| elbow_severe | wide | 100 / 95 / 100% | 0.0 / 0.0 | 0.90 / 0.14 | 20/20 | 0 | elbow 0.25 |
+| elbow_severe | round_trip | 95 / 90 / 100% | 0.0 / 0.0 | 0.85 / 0.14 | 20/20 | 0 | elbow 0.25 |
+| global_wear | standard | 100 / 100 / 100% | 1.2 / 0.0 | 0.99 / 0.17 | 20/20 | 0 | pan 0.41, lift 0.35, elbow 0.38, wflex 0.34, wroll 0.35 |
+| global_wear | wide | 100 / 95 / 95% | 2.3 / 0.0 | 1.17 / 0.18 | 20/20 | 1 (stall) | pan 0.49, lift 0.39, elbow 0.33, wflex 0.34, wroll 0.35 |
+| global_wear | round_trip | 100 / 100 / 100% | 2.1 / 0.0 | 1.44 / 0.17 | 20/20 | 0 | pan 0.48, lift 0.42, elbow 0.32, wflex 0.34, wroll 0.35 |
+| grip_force | standard | 0 / 0 / 0% | 0.0 / 0.0 | 1.28 / 0.24 | 20/20 | 0 | grip 0.40 |
+| grip_force | wide | 0 / 0 / 0% | 0.0 / 0.0 | 1.28 / 0.24 | 20/20 | 0 | grip 0.40 |
+| grip_force | round_trip | 0 / 0 / 0% | 0.0 / 0.0 | 1.32 / 0.24 | 20/20 | 0 | grip 0.40 |
+| grip_fricdamp | standard | 0 / 0 / 0% | 5.6 / 0.0 | 1.30 / 0.24 | 20/20 | 0 | grip 0.33 |
+| grip_fricdamp | wide | 0 / 0 / 0% | 6.9 / 0.0 | 1.30 / 0.24 | 20/20 | 0 | grip 0.33 |
+| grip_fricdamp | round_trip | 0 / 0 / 0% | 7.0 / 0.0 | 1.30 / 0.24 | 20/20 | 0 | grip 0.33 |
+| grip_severe | standard | 0 / 0 / 0% | 0.0 / 0.0 | 1.52 / 0.22 | 20/20 | 0 | grip 0.25 |
+| grip_severe | wide | 0 / 0 / 0% | 0.0 / 0.0 | 1.50 / 0.18 | 20/20 | 0 | grip 0.25 |
+| grip_severe | round_trip | 0 / 0 / 0% | 0.0 / 0.0 | 1.50 / 0.18 | 20/20 | 0 | grip 0.25 |
+| lift+elbow_force | standard | 100 / 100 / 100% | 0.0 / 0.0 | 1.01 / 0.14 | 20/20 | 0 | lift 0.50, elbow 0.50 |
+| lift+elbow_force | wide | 100 / 100 / 100% | 0.0 / 0.0 | 0.90 / 0.14 | 20/20 | 0 | lift 0.50, elbow 0.50 |
+| lift+elbow_force | round_trip | 100 / 100 / 100% | 0.0 / 0.0 | 0.84 / 0.14 | 20/20 | 0 | lift 0.49, elbow 0.50 |
+| lift_force | standard | 100 / 100 / 100% | 0.0 / 0.0 | 0.86 / 0.14 | 20/20 | 0 | lift 0.40 |
+| lift_force | wide | 100 / 100 / 100% | 0.0 / 0.0 | 0.90 / 0.14 | 20/20 | 0 | lift 0.40 |
+| lift_force | round_trip | 100 / 100 / 100% | 0.0 / 0.0 | 0.87 / 0.18 | 20/20 | 0 | lift 0.40 |
+| lift_force+wroll_fricdamp | standard | 100 / 100 / 100% | 0.2 / 0.0 | 0.86 / 0.14 | 20/20 | 0 | lift 0.40, wroll 0.33 |
+| lift_force+wroll_fricdamp | wide | 100 / 90 / 90% | 2.8 / 0.0 | 1.13 / 0.14 | 20/20 | 0 | lift 0.40, wroll 0.33 |
+| lift_force+wroll_fricdamp | round_trip | 100 / 90 / 90% | 3.4 / 0.0 | 1.47 / 0.19 | 20/20 | 0 | lift 0.40, wroll 0.33 |
+| lift_fricdamp | standard | 100 / 100 / 100% | 2.4 / 0.0 | 0.85 / 0.14 | 20/20 | 0 | lift 0.25 |
+| lift_fricdamp | wide | 100 / 95 / 95% | 7.5 / 0.0 | 0.90 / 0.14 | 20/20 | 0 | lift 0.30 |
+| lift_fricdamp | round_trip | 100 / 100 / 100% | 7.0 / 0.0 | 0.97 / 0.12 | 20/20 | 0 | lift 0.28 |
+| lift_severe | standard | 70 / 0 / 0% | 0.0 / 0.0 | 1.20 / 0.18 | 20/20 | 20 (lost_tracking,stall) | lift 0.25 |
+| lift_severe | wide | 80 / 80 / 80% | 0.0 / 0.0 | 0.95 / 0.19 | 20/20 | 4 (lost_tracking,stall) | lift 0.25 |
+| lift_severe | round_trip | 85 / 80 / 85% | 0.0 / 0.0 | 0.87 / 0.24 | 20/20 | 3 (lost_tracking,stall) | lift 0.25 |
+| pan+lift_fricdamp | standard | 100 / 100 / 100% | 3.3 / 0.0 | 0.86 / 0.14 | 20/20 | 0 | pan 0.36, lift 0.26 |
+| pan+lift_fricdamp | wide | 85 / 90 / 90% | 8.2 / 0.0 | 1.18 / 0.17 | 20/20 | 0 | pan 0.33, lift 0.31 |
+| pan+lift_fricdamp | round_trip | 100 / 100 / 100% | 7.0 / 0.0 | 1.47 / 0.16 | 20/20 | 0 | pan 0.33, lift 0.29 |
+| pan_force | standard | 100 / 100 / 100% | 0.0 / 0.0 | 0.78 / 0.14 | 20/20 | 0 | pan 0.40 |
+| pan_force | wide | 100 / 100 / 100% | 0.0 / 0.0 | 1.15 / 0.18 | 20/20 | 0 | pan 0.40 |
+| pan_force | round_trip | 100 / 100 / 100% | 0.0 / 0.0 | 1.45 / 0.18 | 20/20 | 0 | pan 0.40 |
+| pan_fricdamp | standard | 100 / 100 / 100% | 4.1 / 0.0 | 0.79 / 0.12 | 20/20 | 0 | pan 0.33 |
+| pan_fricdamp | wide | 85 / 90 / 90% | 5.7 / 0.0 | 1.19 / 0.16 | 20/20 | 0 | pan 0.33 |
+| pan_fricdamp | round_trip | 100 / 100 / 100% | 6.7 / 0.0 | 1.46 / 0.16 | 20/20 | 0 | pan 0.33 |
+| wflex_force | standard | 100 / 100 / 100% | 0.0 / 0.0 | 0.65 / 0.24 | 20/20 | 0 | wflex 0.40 |
+| wflex_force | wide | 100 / 100 / 100% | 0.0 / 0.0 | 0.66 / 0.13 | 20/20 | 0 | wflex 0.40 |
+| wflex_force | round_trip | 100 / 100 / 100% | 0.0 / 0.0 | 0.67 / 0.15 | 20/20 | 0 | wflex 0.40 |
+| wflex_fricdamp | standard | 100 / 100 / 100% | 11.9 / 0.0 | 0.65 / 0.16 | 20/20 | 0 | wflex 0.31 |
+| wflex_fricdamp | wide | 100 / 100 / 100% | 11.1 / 0.0 | 0.65 / 0.13 | 20/20 | 0 | wflex 0.31 |
+| wflex_fricdamp | round_trip | 100 / 100 / 100% | 13.1 / 0.0 | 0.67 / 0.14 | 20/20 | 0 | wflex 0.31 |
+| wroll_force | standard | 100 / 100 / 100% | 0.0 / 0.0 | 0.80 / 0.14 | 20/20 | 0 | wroll 0.40 |
+| wroll_force | wide | 100 / 100 / 100% | 0.0 / 0.0 | 1.13 / 0.14 | 20/20 | 0 | wroll 0.40 |
+| wroll_force | round_trip | 100 / 100 / 100% | 0.0 / 0.0 | 1.43 / 0.14 | 20/20 | 0 | wroll 0.40 |
+| wroll_fricdamp | standard | 100 / 100 / 100% | 1.0 / 0.0 | 0.80 / 0.14 | 20/20 | 0 | wroll 0.33 |
+| wroll_fricdamp | wide | 100 / 100 / 100% | 2.6 / 0.0 | 1.15 / 0.14 | 20/20 | 0 | wroll 0.33 |
+| wroll_fricdamp | round_trip | 100 / 100 / 100% | 3.0 / 0.0 | 1.42 / 0.14 | 20/20 | 0 | wroll 0.33 |
+
+## What made the difference (final round)
+
+1. **Torque allowance.** Speed limiting alone could not keep torque under the safe line: the
+   simulated servo is so stiff that a 3 mrad error already demands full torque. SHAPE now sets each
+   joint's torque limit to 1.3 x (torque to hold the pose + torque lost to the measured wear) +
+   health x nominal. A first version (health x nominal) left worn joints too weak to overcome their
+   own friction (global wear dropped to 0% success); including the measured wear torque fixed that.
+   On the SO-101 this maps to the STS3215 torque-limit register.
+2. **Path-preserving retiming.** Slowing each joint independently bent the gripper's path: with a
+   throttled shoulder and a faster wrist, the arm swept through a placed cube on the way home, and in
+   the standard task dragged the cube along the table during the carry. Scaling the whole arm step by
+   the most-limited joint's factor fixed both. Elbow faults on the standard task, previously 0% with
+   or without SHAPE, now reach 100% with SHAPE+aware (still 0% without SHAPE).
+3. **Health-aware policy.** Feeding SHAPE's estimate back to the policy adds a further 1.3 to 1.4
+   points of success, mainly where a slowed arm previously ran out of the expert's time budget.
+4. **Safe stop: hold beats fold.** Folding the arm into a low-gravity rest pose on a stop drove joints
+   up to 4 rad/s (reconfiguring with a weak joint makes it give way). Holding the last command was
+   stable in 30 of 31 stops (worst: 1.2 cm sag at 0.77 rad/s). Hold is the default; `rest` remains an
+   option.
+
+## Still open
+
+- **Gripper faults: 0% in every mode.** A slow or weak jaw shoves the cube about 13 mm out of the
+  pocket before the fixed jaw engages. SHAPE detects every gripper fault (health 0.40 / 0.33 / 0.25),
+  and the health-aware policy waits for the jaws, but grasp-height and pre-offset changes did not help
+  (0 of 64 in a sweep). This needs a different grasp strategy in the policy.
+- **Severe shoulder fault:** SHAPE stops rather than completing the task 70% of the time while
+  saturated. That is the intended trade, but a controlled recovery would be better than a stop.
+- **Simulation-perfect reference model.** Healthy residuals here are pure injected noise. On the
+  physical arm, model mismatch will dominate; thresholds must be re-fit from clean hardware runs and
+  probably need an identified or learned reference.
+- **Contact-based attribution** still uses the simulator's contact list to decide when the torque
+  residual can be trusted; hardware needs a contact estimate.
+
+---
+
+# Development record (earlier rounds, superseded)
+
+## Round 1: joint 2 only (2026-12-19)
 
 Run: 2026-12-19, 20 episodes per cell, 6 conditions x 3 modes = 360 episodes.
 Fully deterministic: two consecutive runs produced identical numbers.
@@ -112,7 +396,7 @@ Health monitor (adaptive mode):
 
 ---
 
-# Part 2: every joint, joint combinations, and three task motions
+## Round 2: every joint, joint combinations, and three task motions (2026-12-20)
 
 Run: 2026-12-20 (run id 20261220T013251Z), 22 conditions x 3 tasks x 2 modes x 10 episodes = 1,320 episodes.
 
