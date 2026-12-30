@@ -2,6 +2,12 @@
 # with injected sensor noise. Simulation calibration only: thresholds MUST be
 # re-fit on the physical arm, where model mismatch, not sensor noise, dominates.
 # Position limits are the intersection of safety_limits.yaml and the model ctrlrange.
+# fallback.mode: hold (default; stable in 30/31 simulated stops) or rest (fold to rest_pose; drove
+# joints up to 4 rad/s in simulation because reconfiguring with a weak joint makes it give way).
+# effort: SHAPE sets each joint's torque limit to capability x nominal, never below
+# gravity_margin x the torque needed to hold the current pose (STS3215 torque-limit register on hardware).
+# predictive: chunk check limits (calibrated on healthy runs; tracking and saturation did not separate
+# healthy from worn arms in simulation, so they are loose and the thermal and impact checks do the work).
 joints:
   _1:
     position_min: -1.91986
@@ -75,3 +81,21 @@ health:
   stall_hold_s: 1.0
   stall_hold_contact_s: 3.0
   torque_in_contact: true
+fallback:
+  mode: hold
+  rest_pose:
+  - null
+  - -1.28
+  - 1.13
+  - 1.66
+  - null
+  rate_rad_s: 0.5
+effort:
+  enabled: true
+  gravity_margin: 1.3
+  grip_hold_frac: 0.35
+predictive:
+  max_track_rad: 0.35
+  max_impact_n: 180.0
+  temp_limit: 62.0
+  max_saturation: 1.0

@@ -35,10 +35,12 @@ def main():
                 names = [f'_{i}' for i in range(1, 7)]
                 msg = {
                     'positions': dict(zip(names, positions)),
-                    'velocities': dict(zip(names, [0.0] * 6)),
-                    'efforts': dict(zip(names, [0.0] * 6)),
+                    # Real values when the sender provides them (stream_to_cyberwave.py does);
+                    # the browser Policy Lab sends positions only, so those stay zero-filled.
+                    'velocities': dict(zip(names, payload.get('velocities') or [0.0] * 6)),
+                    'efforts': dict(zip(names, payload.get('efforts') or [0.0] * 6)),
                     'timestamp': payload.get('timestamp', time.time()),
-                    'source_type': 'sim', 'source_subtype': 'shape_policy_lab',
+                    'source_type': 'sim', 'source_subtype': payload.get('source', 'shape_policy_lab'),
                     'session_id': session_id, 'shape': payload.get('shape', {}),
                 }
                 stats['received'] += 1
